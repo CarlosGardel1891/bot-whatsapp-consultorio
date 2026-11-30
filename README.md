@@ -13,7 +13,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 | 2 | Turnos con tool calling | Hecha |
 | 3 | Evals automáticas y Langfuse | Pendiente |
 | 4 | Conexión a WhatsApp (Cloud API) | Pendiente |
-| 5 | MCP server propio | Pendiente |
+| 5 | MCP server propio | Hecha |
 | 6 | Usuarios reales | Pendiente |
 | 7 | README final, demo y resultados | Pendiente |
 
@@ -31,6 +31,8 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `rag/agente.py`: agente con tool calling de Gemini (FAQ + turnos).
 - `evals/turnos.py`: 20 conversaciones de prueba de punta a punta.
 - `n8n/agente_turnos.json`: el agente en n8n (AI Agent + Gemini + memoria por sesión + 5 herramientas HTTP).
+- `mcp_server/servidor.py`: MCP server propio con las herramientas de turnos y FAQ.
+- `evals/mcp_prueba.py`: prueba del MCP server de punta a punta.
 
 ## Set de evals
 
@@ -88,3 +90,34 @@ Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens
 ### Agente en n8n
 
 `n8n/agente_turnos.json`: Webhook `POST /turnos` con `{"sesion": "...", "mensaje": "..."}`. Un nodo AI Agent con Gemini, memoria de 20 mensajes por sesión y 5 herramientas: `consultar_faq` (llama al flujo de la etapa 1) y las 4 funciones de turnos de Supabase. Responde `{respuesta}`. La sesión va a ser el número de WhatsApp en la etapa 4.
+
+## MCP server (etapa 5)
+
+`mcp_server/servidor.py` expone el consultorio como un servidor [MCP](https://modelcontextprotocol.io), así cualquier cliente (Claude Desktop, Cursor, un agente propio) puede sacar turnos o consultar las FAQ sin pasar por WhatsApp. Usa el SDK oficial de Python (`mcp` 2.x) y las mismas funciones que el agente, así que las reglas de la base siguen valiendo.
+
+- **Herramientas:** `buscar_faq`, `ver_disponibilidad`, `reservar_turno`, `mis_turnos`, `cambiar_turno` y `cancelar_turno`. Cada una dice si solo lee (`readOnlyHint`) o si borra algo (`destructiveHint`), para que el cliente pida confirmación antes de cancelar.
+- **Recursos:** `consultorio://faq` (las 40 preguntas) y `consultorio://especialidades` (días de atención).
+- **Prompt:** `asistente_consultorio`, con las mismas instrucciones del bot.
+
+```bash
+python -m mcp_server.servidor              # stdio
+python -m mcp_server.servidor --http 8000  # streamable HTTP en http://localhost:8000/mcp
+python -m evals.mcp_prueba                 # 12 chequeos de punta a punta
+```
+
+Para usarlo en Claude Desktop, en `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "consultorio": {
+      "command": "python",
+      "args": ["-m", "mcp_server.servidor"],
+      "cwd": "/ruta/a/bot-whatsapp-consultorio",
+      "env": {"SUPABASE_URL": "...", "SUPABASE_SERVICE_ROLE_KEY": "...", "GEMINI_API_KEY": "..."}
+    }
+  }
+}
+```
+
+Resultado de `evals/mcp_prueba.py`: **12/12 chequeos OK**. Levanta el server por stdio como un cliente real, lista herramientas y recursos, busca en las FAQ, prueba un día sin atención y hace reservar, intentar un segundo turno con el mismo profesional (lo rechaza), cambiar y cancelar contra Supabase.
