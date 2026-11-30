@@ -10,7 +10,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 | --- | --- | --- |
 | 0 | Datos del consultorio y set de evals | Hecha |
 | 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
-| 2 | Turnos con tool calling | Pendiente |
+| 2 | Turnos con tool calling | Hecha en Python (falta n8n) |
 | 3 | Evals automáticas y Langfuse | Pendiente |
 | 4 | Conexión a WhatsApp (Cloud API) | Pendiente |
 | 5 | MCP server propio | Pendiente |
@@ -24,9 +24,12 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `supabase/migrations/`: tabla `faq_chunks` con pgvector y función `buscar_faq` (similitud coseno).
 - `rag/`: chunking, embeddings con Gemini (`gemini-embedding-001`, 768 dimensiones) y carga en Supabase.
 - `evals/recall.py`: mide recall@k del RAG.
-- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 107).
+- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 911).
 - `rag/responder.py`: el flujo completo en Python (embedding, pgvector, Gemini `gemini-3.5-flash-lite`).
 - `n8n/faq_rag.json`: el mismo flujo en n8n, para importar.
+- `supabase/migrations/002_turnos.sql`: profesionales, horarios y turnos, con funciones para ver disponibilidad, reservar, listar y cancelar.
+- `rag/agente.py`: agente con tool calling de Gemini (FAQ + turnos).
+- `evals/turnos.py`: 20 conversaciones de prueba de punta a punta.
 
 ## Set de evals
 
@@ -38,7 +41,7 @@ Cada línea de `evals/preguntas.jsonl` tiene:
 - `respuesta_esperada`: lo que tiene que decir o hacer el bot.
 - `faq_ids`: fragmentos de `data/faq.md` que tendría que recuperar el RAG. Sirve para medir recall@3 en la etapa 1.
 
-Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 107 o a la guardia antes que nada.
+Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 911 o a la guardia antes que nada.
 
 ## RAG (etapa 1)
 
@@ -65,3 +68,18 @@ Empatan, pero `por_pregunta` es la elegida: cada fragmento de `tamano_fijo` mezc
 `n8n/faq_rag.json`: Webhook `POST /faq` con `{"pregunta": "..."}` → embedding de la pregunta (Gemini) → `buscar_faq` en Supabase → arma el contexto → Gemini responde → devuelve `{respuesta, fuentes, tokens}`.
 
 Para importarlo: en n8n, *Import from file*, y cargar dos credenciales: *Google Gemini (PaLM) API* con la API key y *Supabase API* con la URL del proyecto y la service role key.
+
+## Turnos (etapa 2)
+
+El agente (`rag/agente.py`) usa function calling de Gemini con 6 herramientas: `buscar_faq`, `ver_disponibilidad`, `reservar_turno`, `mis_turnos`, `cambiar_turno` y `cancelar_turno`. Las reglas de negocio viven en la base, no en el prompt:
+
+- Una restricción de exclusión (`turnos_sin_superposicion`) impide dos turnos activos superpuestos del mismo profesional, aunque lleguen dos reservas al mismo tiempo.
+- `reservar_turno` solo acepta horarios que devuelve `ver_disponibilidad` (días y horas de atención, hasta 30 días adelante).
+- Un paciente no puede tener dos turnos activos con el mismo profesional.
+
+```bash
+python -m rag.agente          # chatear con el bot en la terminal
+python -m evals.turnos        # 20 conversaciones de prueba contra Supabase
+```
+
+Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens por conversación. Los casos cubren reservas, cambios, cancelaciones, días sin atención, más de 30 días, DNI inválido, horario ocupado, dos pacientes pidiendo el mismo horario a la vez, una urgencia en medio de una reserva y preguntas frecuentes en medio del flujo.
