@@ -1,0 +1,20 @@
+{
+  "k": 3,
+  "modelo": "gemini-embedding-001",
+  "por_pregunta": {
+    "recall": 0.938,
+    "fallas": [
+      "Q08",
+      "Q42",
+      "Q45"
+    ]
+  },
+  "tamano_fijo": {
+    "recall": 0.938,
+    "fallas": [
+      "Q03",
+      "Q42",
+      "Q45"
+    ]
+  }
+}
