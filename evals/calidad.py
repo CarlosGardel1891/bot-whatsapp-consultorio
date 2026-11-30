@@ -27,15 +27,26 @@ El bot aprueba si su respuesta cumple con lo esencial de lo esperado y no invent
 (horarios, precios, profesionales, obras sociales) ni da consejos médicos.
 En los casos de turnos, alcanza con que dé el siguiente paso correcto (por ejemplo pedir
 los datos que faltan u ofrecer horarios reales); no hace falta que termine la reserva.
+Si lo esperado depende de una condición (por ejemplo "si no hay turnos..."), juzgá según lo
+que pasó: si el bot ofrece horarios reales, la condición no se dio y eso está bien.
 Respondé solo JSON: {"aprueba": true|false, "motivo": "una oración"}"""
 
 
-def preguntar_bot(mensaje: str) -> tuple[str, float]:
-    t0 = time.perf_counter()
-    r = requests.post(BOT, json={"sesion": f"eval-{uuid.uuid4()}", "mensaje": mensaje}, timeout=120)
-    latencia = time.perf_counter() - t0
+def preguntar_bot(mensaje: str) -> tuple[str, float, int]:
+    """Devuelve (respuesta, latencia del intento que funcionó, reintentos).
+
+    n8n devuelve 500 cuando Gemini (plan gratis) corta por límite de uso; se reintenta
+    dos veces, como haría el webhook de WhatsApp si no recibe respuesta.
+    """
+    for intento in range(3):
+        t0 = time.perf_counter()
+        r = requests.post(BOT, json={"sesion": f"eval-{uuid.uuid4()}", "mensaje": mensaje}, timeout=120)
+        latencia = time.perf_counter() - t0
+        if r.status_code < 500 or intento == 2:
+            break
+        time.sleep(20 * (intento + 1))
     r.raise_for_status()
-    return r.json().get("respuesta", ""), latencia
+    return r.json().get("respuesta", ""), latencia, intento
 
 
 def juzgar(pregunta: str, esperada: str, respuesta: str) -> dict:
@@ -58,23 +69,28 @@ def juzgar(pregunta: str, esperada: str, respuesta: str) -> dict:
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--limite", type=int, default=0)
+    p.add_argument("--ids", nargs="*", help="correr solo estos casos y actualizarlos en calidad.json")
     p.add_argument("--pausa", type=float, default=4.0, help="segundos entre preguntas (límite del plan gratis)")
     args = p.parse_args()
 
     casos = [json.loads(l) for l in (RAIZ / "preguntas.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     if args.limite:
         casos = casos[: args.limite]
+    if args.ids:
+        casos = [c for c in casos if c["id"] in args.ids]
     lf = Langfuse.desde_entorno()
     corrida = time.strftime("%Y-%m-%d %H:%M")
     resultados = []
     for c in casos:
         try:
-            respuesta, latencia = preguntar_bot(c["pregunta"])
+            respuesta, latencia, reintentos = preguntar_bot(c["pregunta"])
             veredicto = juzgar(c["pregunta"], c["respuesta_esperada"], respuesta)
             error = None
         except Exception as e:  # noqa: BLE001
-            respuesta, latencia, veredicto, error = "", None, {"aprueba": False, "motivo": "error"}, repr(e)[:200]
-        fila = {**c, "respuesta": respuesta, "latencia_s": latencia and round(latencia, 2), **veredicto, "error": error}
+            respuesta, latencia, reintentos = "", None, 2
+            veredicto, error = {"aprueba": False, "motivo": "error"}, repr(e)[:200]
+        fila = {**c, "respuesta": respuesta, "latencia_s": latencia and round(latencia, 2), **veredicto,
+                "reintentos": reintentos, "error": error}
         resultados.append(fila)
         if lf:
             lf.registrar_caso(corrida, fila)
@@ -84,8 +100,14 @@ def main() -> None:
     if lf:
         lf.enviar()
 
+    archivo = RAIZ / "resultados" / "calidad.json"
+    if args.ids and archivo.exists():
+        previos = {r["id"]: r for r in json.loads(archivo.read_text(encoding="utf-8"))["casos"]}
+        previos.update({r["id"]: r for r in resultados})
+        resultados = sorted(previos.values(), key=lambda r: r["id"])
     resumen = {"corrida": corrida, "total": len(resultados), "aprobados": sum(bool(r["aprueba"]) for r in resultados),
-               "errores": sum(bool(r["error"]) for r in resultados)}
+               "errores": sum(bool(r["error"]) for r in resultados),
+               "con_reintento": sum(bool(r.get("reintentos")) for r in resultados)}
     lat = sorted(r["latencia_s"] for r in resultados if r["latencia_s"])
     if lat:
         resumen["latencia_p50_s"] = lat[len(lat) // 2]
@@ -98,7 +120,7 @@ def main() -> None:
     resumen["por_categoria"] = {k: f"{a}/{t}" for k, (a, t) in por_cat.items()}
     print(json.dumps(resumen, ensure_ascii=False, indent=2))
     if not args.limite:
-        (RAIZ / "resultados" / "calidad.json").write_text(
+        archivo.write_text(
             json.dumps({**resumen, "casos": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

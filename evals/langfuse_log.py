@@ -34,6 +34,33 @@ class Langfuse:
             self._evento("score-create", {"id": str(uuid.uuid4()), "traceId": traza, "name": "latencia_s",
                                           "value": fila["latencia_s"]})
 
+    def traza(self, nombre: str, sesion: str, entrada, tags: list[str], metadata: dict | None = None) -> str:
+        id_ = str(uuid.uuid4())
+        self._evento("trace-create", {"id": id_, "name": nombre, "sessionId": sesion, "input": entrada,
+                                      "tags": tags, "metadata": metadata or {}})
+        return id_
+
+    def cerrar_traza(self, id_: str, salida, metadata: dict | None = None):
+        self._evento("trace-create", {"id": id_, "output": salida, "metadata": metadata or {}})
+
+    def generacion(self, traza: str, modelo: str, inicio: datetime, fin: datetime, entrada, salida,
+                   tokens_entrada: int, tokens_salida: int, costo_usd: float):
+        self._evento("generation-create", {
+            "id": str(uuid.uuid4()), "traceId": traza, "name": "gemini", "model": modelo,
+            "startTime": inicio.isoformat(), "endTime": fin.isoformat(), "input": entrada, "output": salida,
+            "usageDetails": {"input": tokens_entrada, "output": tokens_salida},
+            "costDetails": {"total": costo_usd},
+        })
+
+    def herramienta(self, traza: str, nombre: str, inicio: datetime, fin: datetime, entrada, salida):
+        self._evento("span-create", {"id": str(uuid.uuid4()), "traceId": traza, "name": nombre,
+                                     "startTime": inicio.isoformat(), "endTime": fin.isoformat(),
+                                     "input": entrada, "output": salida})
+
+    def puntaje(self, traza: str, nombre: str, valor: float, comentario: str | None = None):
+        self._evento("score-create", {"id": str(uuid.uuid4()), "traceId": traza, "name": nombre,
+                                      "value": valor, "comment": comentario})
+
     def enviar(self):
         for i in range(0, len(self.lote), 50):
             r = requests.post(f"{self.host}/api/public/ingestion", json={"batch": self.lote[i:i + 50]},

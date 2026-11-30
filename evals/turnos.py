@@ -12,8 +12,9 @@ from pathlib import Path
 
 import requests
 
+from evals.langfuse_log import Langfuse
 from rag import supabase_db
-from rag.agente import ZONA, Conversacion, _rpc
+from rag.agente import MODELO, ZONA, Conversacion, _rpc
 
 HOY = datetime.now(ZONA).date()
 
@@ -54,9 +55,20 @@ def precargar(esp: str, d: date, dni_: str, i: int = 0) -> dict:
     return r
 
 
+LF = Langfuse.desde_entorno()
+CORRIDA = datetime.now(ZONA).strftime("%Y-%m-%d %H:%M")
+_caso = {"nombre": "", "trazas": []}
+
+
 def charlar(mensajes: list[str]) -> Conversacion:
-    c = Conversacion()
+    traza = LF and LF.traza("eval-turnos", f"turnos {CORRIDA}", mensajes, ["eval", "turnos"],
+                            {"caso": _caso["nombre"], "modelo": MODELO})
+    c = Conversacion(langfuse=LF, traza=traza)
     c.respuestas = [c.enviar(m) for m in mensajes]
+    if LF:
+        LF.cerrar_traza(traza, c.respuestas, {"tokens": c.tokens, "costo_usd": c.costo_usd,
+                                              "herramientas": [n for n, _ in c.llamadas]})
+        _caso["trazas"].append(traza)
     return c
 
 
@@ -253,28 +265,39 @@ def main():
     import sys
 
     elegidos = [f for f in CASOS if not sys.argv[1:] or f.__name__ in sys.argv[1:]]
-    resultados, tokens = [], 0
+    resultados, tokens, costo = [], 0, 0.0
     try:
         for f in elegidos:
+            _caso.update(nombre=f.__name__, trazas=[])
             try:
                 ok, c = f()
                 tokens += c.tokens
+                costo += c.costo_usd
                 resultados.append({"caso": f.__name__, "ok": ok, "llamadas": [n for n, _ in c.llamadas],
+                                   "tokens": c.tokens, "costo_usd": round(c.costo_usd, 6),
                                    "ultima_respuesta": c.respuestas[-1]})
             except Exception as e:  # noqa: BLE001
                 ok = False
                 resultados.append({"caso": f.__name__, "ok": False, "error": repr(e)[:300]})
+            if LF:
+                for t in _caso["trazas"]:
+                    LF.puntaje(t, "aprueba", 1 if ok else 0)
             print(("OK   " if ok else "FALLA"), f.__name__)
         sup = superposiciones()
     finally:
         limpiar()
+        if LF:
+            LF.enviar()
     aprobados = sum(r["ok"] for r in resultados)
-    print(f"\n{aprobados}/{len(resultados)} casos OK · turnos superpuestos: {sup} · tokens: {tokens}")
+    n = max(len(resultados), 1)
+    print(f"\n{aprobados}/{len(resultados)} casos OK · turnos superpuestos: {sup} · tokens: {tokens} "
+          f"({tokens // n} por conversación) · costo estimado: US$ {costo:.4f} (US$ {costo / n:.5f} por conversación)")
     if len(elegidos) < len(CASOS):
         return
     salida = Path(__file__).resolve().parent / "resultados" / "turnos.json"
     salida.write_text(json.dumps({"aprobados": aprobados, "total": len(resultados), "superposiciones": sup,
-                                  "tokens": tokens, "casos": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
+                                  "tokens": tokens, "tokens_por_conversacion": tokens // n,
+                                  "costo_usd_por_conversacion": round(costo / n, 6), "casos": resultados}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":
