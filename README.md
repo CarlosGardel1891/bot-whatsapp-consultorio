@@ -10,7 +10,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 | --- | --- | --- |
 | 0 | Datos del consultorio y set de evals | Hecha |
 | 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
-| 2 | Turnos con tool calling | Hecha en Python (falta n8n) |
+| 2 | Turnos con tool calling | Hecha |
 | 3 | Evals automáticas y Langfuse | Pendiente |
 | 4 | Conexión a WhatsApp (Cloud API) | Pendiente |
 | 5 | MCP server propio | Pendiente |
@@ -30,6 +30,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `supabase/migrations/002_turnos.sql`: profesionales, horarios y turnos, con funciones para ver disponibilidad, reservar, listar y cancelar.
 - `rag/agente.py`: agente con tool calling de Gemini (FAQ + turnos).
 - `evals/turnos.py`: 20 conversaciones de prueba de punta a punta.
+- `n8n/agente_turnos.json`: el agente en n8n (AI Agent + Gemini + memoria por sesión + 5 herramientas HTTP).
 
 ## Set de evals
 
@@ -83,3 +84,7 @@ python -m evals.turnos        # 20 conversaciones de prueba contra Supabase
 ```
 
 Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens por conversación. Los casos cubren reservas, cambios, cancelaciones, días sin atención, más de 30 días, DNI inválido, horario ocupado, dos pacientes pidiendo el mismo horario a la vez, una urgencia en medio de una reserva y preguntas frecuentes en medio del flujo.
+
+### Agente en n8n
+
+`n8n/agente_turnos.json`: Webhook `POST /turnos` con `{"sesion": "...", "mensaje": "..."}`. Un nodo AI Agent con Gemini, memoria de 20 mensajes por sesión y 5 herramientas: `consultar_faq` (llama al flujo de la etapa 1) y las 4 funciones de turnos de Supabase. Responde `{respuesta}`. La sesión va a ser el número de WhatsApp en la etapa 4.
