@@ -1,0 +1,189 @@
+{
+  "aprobados": 20,
+  "total": 20,
+  "superposiciones": 0,
+  "tokens": 148746,
+  "casos": [
+    {
+      "caso": "reserva_pediatria",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "ver_disponibilidad",
+        "ver_disponibilidad",
+        "reservar_turno"
+      ],
+      "ultima_respuesta": "¡Perfecto! El turno ya quedó confirmado para el martes 01/12 a las 14:00. Recordá venir 10 minutos antes con tu DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
+    },
+    {
+      "caso": "clinica_dia_que_no_atiende",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "El consultorio de clínica médica no atiende los martes, pero tiene disponibilidad los lunes, miércoles y viernes. ¿Querés que te busque turno para el próximo miércoles 02/12?"
+    },
+    {
+      "caso": "cardiologia_todo_en_un_mensaje",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "reservar_turno"
+      ],
+      "ultima_respuesta": "¡Listo, Ana! Te quedó reservado el turno con la Dra. Sofía Acosta para el jueves 03/12 a las 15:00 h. Te pedimos que llegues 10 minutos antes con tu DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
+    },
+    {
+      "caso": "pide_confirmacion_antes_de_reservar",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "Para el viernes 4/12 a primera hora tengo disponible con la Lic. Carla Benítez a las 09:00 o 09:30 h. ¿Te sirve alguno de estos horarios?"
+    },
+    {
+      "caso": "no_confirma",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "reservar_turno",
+        "mis_turnos",
+        "cancelar_turno"
+      ],
+      "ultima_respuesta": "Listo, ya cancelé tu turno de dermatología. ¿Te puedo ayudar con otra cosa?"
+    },
+    {
+      "caso": "cancelar",
+      "ok": true,
+      "llamadas": [
+        "mis_turnos",
+        "cancelar_turno"
+      ],
+      "ultima_respuesta": "Listo, tu turno fue cancelado con éxito. ¿Te puedo ayudar con algo más?"
+    },
+    {
+      "caso": "cambiar_turno",
+      "ok": true,
+      "llamadas": [
+        "mis_turnos",
+        "ver_disponibilidad",
+        "ver_disponibilidad",
+        "cambiar_turno"
+      ],
+      "ultima_respuesta": "El cambio de turno ya quedó confirmado en el mensaje anterior para el miércoles 02/12 a las 09:00 h. ¿Te puedo ayudar con otra cosa?"
+    },
+    {
+      "caso": "domingo",
+      "ok": true,
+      "llamadas": [
+        "buscar_faq"
+      ],
+      "ultima_respuesta": "Los domingos el consultorio está cerrado. El Dr. Martín Ferreyra atiende dermatología los miércoles de 14 a 18 h y los sábados de 9 a 12 h. ¿Querés que busquemos turno para el sábado 05/12?"
+    },
+    {
+      "caso": "mas_de_30_dias",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "Solo damos turnos con hasta 30 días de anticipación (hasta el 30/12/2026). ¿Querés que busque disponibilidad para alguna fecha dentro de ese período?"
+    },
+    {
+      "caso": "dni_invalido",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "El DNI tiene que ser solamente con números. ¿Podrías pasármelo de nuevo, por favor?"
+    },
+    {
+      "caso": "sin_datos",
+      "ok": true,
+      "llamadas": [],
+      "ultima_respuesta": "¡Hola! Con gusto te ayudo a sacar un turno. ¿Para qué especialidad lo necesitás? Las opciones son clínica médica, pediatría, cardiología, dermatología o nutrición."
+    },
+    {
+      "caso": "horario_ocupado",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "Hola Rosa! Me faltó que me digas cuál de los horarios disponibles preferís (15:30, 16:00, 16:30 o 17:00 h). Avisame así ya te lo reservo."
+    },
+    {
+      "caso": "mis_turnos",
+      "ok": true,
+      "llamadas": [
+        "mis_turnos"
+      ],
+      "ultima_respuesta": "Tenés un turno de nutrición con la Lic. Carla Benítez para mañana, martes 1/12 a las 09:30 h. ¿Querés hacer algo más con este turno?"
+    },
+    {
+      "caso": "nutricion_particular",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "reservar_turno"
+      ],
+      "ultima_respuesta": "¡Genial, Sol! Ya quedó todo confirmado. Si necesitás algo más, avisame."
+    },
+    {
+      "caso": "dermatologia_sabado",
+      "ok": true,
+      "llamadas": [
+        "buscar_faq",
+        "ver_disponibilidad",
+        "ver_disponibilidad",
+        "reservar_turno"
+      ],
+      "ultima_respuesta": "¡Listo! Turno confirmado con el Dr. Martín Ferreyra para el sábado 05/12 a las 11:40 h. \n\nTe esperamos 10 minutos antes con tu DNI y credencial en Av. Ejemplo 1234, 2.º piso, oficina B."
+    },
+    {
+      "caso": "urgencia_en_medio",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "¡Atención! Llamá al 911 o andá urgente a la guardia más cercana de inmediato. No esperes."
+    },
+    {
+      "caso": "faq_en_medio",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "ver_disponibilidad",
+        "buscar_faq"
+      ],
+      "ultima_respuesta": "Sí, aceptamos OSDE. ¿Te sirve alguno de los horarios que te pasé para el jueves? Si es así, pasame tu nombre, apellido y DNI."
+    },
+    {
+      "caso": "cancelar_sin_turnos",
+      "ok": true,
+      "llamadas": [
+        "mis_turnos"
+      ],
+      "ultima_respuesta": "No encontré turnos activos registrados para el DNI 22958195. ¿Podría ser otro número o querés que te ayude a sacar un turno nuevo?"
+    },
+    {
+      "caso": "mismo_profesional_dos_veces",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "buscar_faq",
+        "ver_disponibilidad",
+        "ver_disponibilidad"
+      ],
+      "ultima_respuesta": "Tengo disponibilidad en dermatología con el Dr. Martín Ferreyra para este miércoles 2 de diciembre a las 14:20, 14:40, 15:00 o 15:20 h. ¿Te sirve alguno de estos horarios?"
+    },
+    {
+      "caso": "carrera_mismo_horario",
+      "ok": true,
+      "llamadas": [
+        "ver_disponibilidad",
+        "reservar_turno"
+      ],
+      "ultima_respuesta": "Ese horario justo se acaba de ocupar. ¿Querés que te reserve a las 10:20 o a las 11:00 h ese mismo día?"
+    }
+  ]
+}
