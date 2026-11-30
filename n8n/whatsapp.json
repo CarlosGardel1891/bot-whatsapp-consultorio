@@ -1,0 +1,240 @@
+{
+  "name": "Consultorio - WhatsApp",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Verificación de Meta",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "whatsapp-verificacion",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "token",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "CAMBIAR_POR_TOKEN_DE_VERIFICACION",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Token correcto?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "name": "Devolver challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "token inválido",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "name": "Rechazar",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "options": {}
+      },
+      "name": "Mensaje de WhatsApp",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "webhookId": "whatsapp-mensajes",
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Meta manda un lote de cambios; nos quedamos con los mensajes entrantes (no con los avisos de entrega).\nconst salida = [];\nfor (const entry of $json.body.entry ?? []) {\n  for (const change of entry.changes ?? []) {\n    const v = change.value ?? {};\n    for (const m of v.messages ?? []) {\n      salida.push({ json: {\n        telefono_id: v.metadata.phone_number_id,\n        de: m.from,\n        nombre: v.contacts?.[0]?.profile?.name ?? '',\n        mensaje_id: m.id,\n        tipo: m.type,\n        texto: m.type === 'text' ? m.text.body : (m.interactive?.button_reply?.title ?? m.button?.text ?? ''),\n      } });\n    }\n  }\n}\nreturn salida;"
+      },
+      "name": "Extraer mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://martincasta.app.n8n.cloud/webhook/turnos",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ sesion: $json.de, mensaje: $json.texto }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "name": "Agente de turnos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        300
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Si el agente falló (por ejemplo, Gemini sin cupo), el paciente igual recibe una respuesta.\nconst msg = $('Extraer mensaje').item.json;\nlet texto = $json.respuesta;\nif (!msg.texto) texto = 'Por ahora solo puedo leer mensajes de texto. ¿Me lo escribís?';\nelse if (!texto) texto = 'Perdón, tuve un problema para responderte. ¿Me escribís de nuevo en unos minutos? Si es una urgencia, llamá al 911.';\nreturn [{ json: { telefono_id: msg.telefono_id, de: msg.de, texto } }];"
+      },
+      "name": "Armar respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $json.telefono_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.de, type: 'text', text: { body: $json.texto } }) }}",
+        "options": {}
+      },
+      "name": "Enviar por WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ]
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "connections": {
+    "Verificación de Meta": {
+      "main": [
+        [
+          {
+            "node": "Token correcto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Token correcto?": {
+      "main": [
+        [
+          {
+            "node": "Devolver challenge",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Rechazar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensaje de WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Extraer mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraer mensaje": {
+      "main": [
+        [
+          {
+            "node": "Agente de turnos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente de turnos": {
+      "main": [
+        [
+          {
+            "node": "Armar respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar respuesta": {
+      "main": [
+        [
+          {
+            "node": "Enviar por WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

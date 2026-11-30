@@ -31,6 +31,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `rag/agente.py`: agente con tool calling de Gemini (FAQ + turnos).
 - `evals/turnos.py`: 20 conversaciones de prueba de punta a punta.
 - `n8n/agente_turnos.json`: el agente en n8n (AI Agent + Gemini + memoria por sesión + 5 herramientas HTTP).
+- `n8n/whatsapp.json`: conexión con WhatsApp Cloud API (webhook de Meta → agente → respuesta).
 - `mcp_server/servidor.py`: MCP server propio con las herramientas de turnos y FAQ.
 - `evals/mcp_prueba.py`: prueba del MCP server de punta a punta.
 
@@ -90,6 +91,18 @@ Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens
 ### Agente en n8n
 
 `n8n/agente_turnos.json`: Webhook `POST /turnos` con `{"sesion": "...", "mensaje": "..."}`. Un nodo AI Agent con Gemini, memoria de 20 mensajes por sesión y 5 herramientas: `consultar_faq` (llama al flujo de la etapa 1) y las 4 funciones de turnos de Supabase. Responde `{respuesta}`. La sesión va a ser el número de WhatsApp en la etapa 4.
+
+## WhatsApp (etapa 4)
+
+`n8n/whatsapp.json` conecta el agente con la [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api) de Meta, usando el número de prueba gratis (hasta 5 destinatarios verificados).
+
+- `GET /webhook/whatsapp`: verificación de Meta. Devuelve `hub.challenge` solo si `hub.verify_token` coincide; si no, 403.
+- `POST /webhook/whatsapp`: recibe los mensajes. Responde 200 enseguida (Meta reintenta si tarda), saca los mensajes entrantes del lote e ignora los avisos de entrega y lectura.
+- Cada mensaje va al agente de turnos con el número del paciente como sesión, así la memoria es por persona.
+- Si el agente falla (por ejemplo, Gemini sin cupo), el paciente igual recibe un mensaje que le pide escribir de nuevo y le recuerda el 911 si es una urgencia. Si manda audio o una foto, se le pide texto.
+- La respuesta sale por `POST graph.facebook.com/v21.0/{phone_number_id}/messages`, con el `phone_number_id` que viene en el mismo webhook.
+
+Para importarlo: cambiar `CAMBIAR_POR_TOKEN_DE_VERIFICACION` por un texto propio, crear una credencial *Header Auth* con `Authorization: Bearer <token de Meta>` en el nodo *Enviar por WhatsApp*, activar el flujo y cargar en Meta la URL del webhook y el mismo token de verificación, suscribiendo el campo `messages`.
 
 ## MCP server (etapa 5)
 
