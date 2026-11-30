@@ -12,7 +12,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 | 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
 | 2 | Turnos con tool calling | Hecha |
 | 3 | Evals automáticas y Langfuse | Pendiente |
-| 4 | Conexión a WhatsApp (Cloud API) | Pendiente |
+| 4 | Conexión a WhatsApp (Cloud API) | Hecha |
 | 5 | MCP server propio | Hecha |
 | 6 | Usuarios reales | Pendiente |
 | 7 | README final, demo y resultados | Pendiente |
@@ -101,6 +101,13 @@ Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens
 - Cada mensaje va al agente de turnos con el número del paciente como sesión, así la memoria es por persona.
 - Si el agente falla (por ejemplo, Gemini sin cupo), el paciente igual recibe un mensaje que le pide escribir de nuevo y le recuerda el 911 si es una urgencia. Si manda audio o una foto, se le pide texto.
 - La respuesta sale por `POST graph.facebook.com/v21.0/{phone_number_id}/messages`, con el `phone_number_id` que viene en el mismo webhook.
+
+Pasos en Meta que no son obvios (sin ellos el webhook se verifica pero nunca llegan mensajes reales):
+
+1. **Publicar la app.** Mientras está "sin publicar", Meta solo manda los webhooks de prueba del panel. Para publicarla pide URL de política de privacidad y categoría; la política la sirve otro flujo de n8n (`GET /webhook/privacidad`). Con el número de prueba, publicada o no, el bot solo puede escribirle a los 5 números verificados.
+2. **Suscribir la cuenta de WhatsApp Business a la app:** `POST /{waba_id}/subscribed_apps` con el token. El panel no siempre lo hace solo.
+
+Resultado: un "hola" desde un celular real llega al bot y vuelve la respuesta del agente por WhatsApp.
 
 Para importarlo: cambiar `CAMBIAR_POR_TOKEN_DE_VERIFICACION` por un texto propio, crear una credencial *Header Auth* con `Authorization: Bearer <token de Meta>` en el nodo *Enviar por WhatsApp*, activar el flujo y cargar en Meta la URL del webhook y el mismo token de verificación, suscribiendo el campo `messages`.
 
