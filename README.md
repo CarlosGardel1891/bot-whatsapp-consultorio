@@ -24,7 +24,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `supabase/migrations/`: tabla `faq_chunks` con pgvector y función `buscar_faq` (similitud coseno).
 - `rag/`: chunking, embeddings con Gemini (`gemini-embedding-001`, 768 dimensiones) y carga en Supabase.
 - `evals/recall.py`: mide recall@k del RAG.
-- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 107).
+- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 911).
 - `rag/responder.py`: el flujo completo en Python (embedding, pgvector, Gemini `gemini-3.5-flash-lite`).
 - `n8n/faq_rag.json`: el mismo flujo en n8n, para importar.
 
@@ -38,7 +38,7 @@ Cada línea de `evals/preguntas.jsonl` tiene:
 - `respuesta_esperada`: lo que tiene que decir o hacer el bot.
 - `faq_ids`: fragmentos de `data/faq.md` que tendría que recuperar el RAG. Sirve para medir recall@3 en la etapa 1.
 
-Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 107 o a la guardia antes que nada.
+Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 911 o a la guardia antes que nada.
 
 ## RAG (etapa 1)
 
