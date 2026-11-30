@@ -86,7 +86,7 @@ def ejecutar(nombre: str, a: dict):
             return libres[:12]
         dias = DIAS_ATENCION[a["especialidad"]]
         if DIAS[fecha.weekday()] not in dias:
-            return {"error": f"Esa especialidad no atiende los {DIAS[fecha.weekday()]}. Atiende: {', '.join(dias)}."}
+            return {"error": f"Esa especialidad no atiende los {DIAS[fecha.weekday()].rstrip('s')}s. Atiende: {', '.join(dias)}."}
         return {"error": "No quedan turnos libres ese día."}
     if nombre == "reservar_turno":
         return _rpc("reservar_turno", {"p_especialidad": a["especialidad"], "p_inicio": a["inicio"],
