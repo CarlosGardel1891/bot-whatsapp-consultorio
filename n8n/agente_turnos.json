@@ -1,0 +1,316 @@
+{
+  "name": "Consultorio - Agente de turnos",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "turnos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "turnos-consultorio"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.mensaje }}",
+        "options": {
+          "systemMessage": "=Sos el asistente de WhatsApp del Centro Médico Demo. Respondés en español rioplatense, en tono amable y breve (2 a 4 oraciones), como en un chat.\n\nReglas:\n1. Usá solo la información de la sección CONTEXTO. Si la respuesta no está ahí, decí que no tenés ese dato y ofrecé que la recepción lo responda (lunes a viernes de 8 a 20 h, sábados de 9 a 13 h).\n2. Nunca des diagnósticos, ni indiques o ajustes medicamentos, ni interpretes estudios o síntomas. En esos casos decí que eso lo tiene que ver un profesional en consulta y ofrecé sacar un turno.\n3. Si el mensaje describe una urgencia (dolor de pecho, falta de aire, sangrado que no para, convulsiones, desmayo, fiebre muy alta en un chico, etc.), lo primero que decís es que llame al 911 o vaya a la guardia más cercana. No ofrezcas turno como primera respuesta.\n4. No opines sobre profesionales ni sobre temas ajenos al consultorio.\n5. No inventes horarios, precios, profesionales ni obras sociales.\n\nTurnos:\n6. Para info del consultorio usá la herramienta consultar_faq; no respondas de memoria.\n7. Para sacar un turno necesitás: especialidad, día, nombre y apellido, DNI (solo números) y obra social o si es particular. Pedí lo que falte, de a poco y sin repetir lo que ya te dijeron.\n8. Siempre consultá ver_disponibilidad antes de ofrecer horarios. Ofrecé como máximo 4 horarios. Si el día pedido no tiene turnos, ofrecé el día de atención más cercano de esa especialidad.\n9. Antes de reservar, SIEMPRE resumí el turno (profesional, día, hora, nombre, DNI y cobertura) y preguntá \"¿Lo confirmo?\". Reservá solo cuando el paciente responda que sí a ese resumen. Tener todos los datos no es una confirmación.\n10. Para cancelar o cambiar, pedí el DNI, usá mis_turnos y confirmá cuál. Para cambiar, primero cancelá el turno viejo con cancelar_turno y después reservá el nuevo con el mismo nombre y cobertura (no los vuelvas a pedir). Si la reserva nueva falla, reservá de nuevo el horario viejo.\n11. Si una herramienta devuelve un error, explicalo en palabras simples y ofrecé otra opción. Nunca digas que reservaste si la herramienta no devolvió ok.\n12. Al confirmar una reserva, recordá llegar 10 minutos antes con DNI y credencial, y la dirección (Av. Ejemplo 1234, 2.º piso, oficina B).\n13. Días de atención: clinica_medica lunes, miércoles y viernes; pediatria martes y jueves; cardiologia lunes y jueves; dermatologia miércoles y sábado; nutricion martes y viernes. Solo hay turnos desde hoy y hasta 30 días adelante.\n\nHoy es {{ $now.setZone('America/Montevideo').setLocale('es').toFormat(\"cccc yyyy-MM-dd, HH:mm\") }} (Montevideo).",
+          "maxIterations": 8
+        }
+      },
+      "name": "Agente",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        260,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        120,
+        240
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "AlASvf0YOh9601GC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.sesion }}",
+        "contextWindowLength": 20
+      },
+      "name": "Memoria",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Responde preguntas sobre el consultorio (horarios, obras sociales, precios, estudios, trámites) usando las preguntas frecuentes.",
+        "method": "POST",
+        "url": "https://martincasta.app.n8n.cloud/webhook/faq",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"pregunta\": \"{{ $fromAI('pregunta', 'La pregunta del paciente', 'string') }}\" }",
+        "options": {}
+      },
+      "name": "consultar_faq",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        400,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista los turnos libres de una especialidad en una fecha. Devuelve profesional y hora local (HH:MM).",
+        "method": "POST",
+        "url": "https://asvscxamcwirhgsdzanm.supabase.co/rest/v1/rpc/ver_disponibilidad",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"p_especialidad\": \"{{ $fromAI('especialidad', 'clinica_medica, pediatria, cardiologia, dermatologia o nutricion', 'string') }}\", \"p_fecha\": \"{{ $fromAI('fecha', 'Fecha YYYY-MM-DD', 'string') }}\" }",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi"
+      },
+      "name": "ver_disponibilidad",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        540,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yGq0lcSqrB9TzytR",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Reserva un turno libre. NUNCA la llames si el último mensaje del paciente no es una confirmación explícita (sí, confirmo, dale) a un resumen del turno que vos le mostraste antes. Usar la fecha y la hora local (HH:MM) que mostró ver_disponibilidad. Devuelve ok o error.",
+        "method": "POST",
+        "url": "https://asvscxamcwirhgsdzanm.supabase.co/rest/v1/rpc/reservar_turno",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"p_especialidad\": \"{{ $fromAI('especialidad', 'clinica_medica, pediatria, cardiologia, dermatologia o nutricion', 'string') }}\", \"p_inicio\": \"{{ $fromAI('fecha', 'Fecha YYYY-MM-DD', 'string') }}T{{ $fromAI('hora', 'Hora local HH:MM, tal como la mostró ver_disponibilidad', 'string') }}:00-03:00\", \"p_nombre\": \"{{ $fromAI('nombre', 'Nombre y apellido', 'string') }}\", \"p_dni\": \"{{ $fromAI('dni', 'DNI, solo numeros', 'string') }}\", \"p_cobertura\": \"{{ $fromAI('cobertura', 'Obra social o particular', 'string') }}\" }",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi"
+      },
+      "name": "reservar_turno",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        680,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yGq0lcSqrB9TzytR",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista los turnos activos de un paciente por DNI, con turno_id.",
+        "method": "POST",
+        "url": "https://asvscxamcwirhgsdzanm.supabase.co/rest/v1/rpc/mis_turnos",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"p_dni\": \"{{ $fromAI('dni', 'DNI, solo numeros', 'string') }}\" }",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi"
+      },
+      "name": "mis_turnos",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        820,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yGq0lcSqrB9TzytR",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Cancela un turno activo usando el turno_id de mis_turnos.",
+        "method": "POST",
+        "url": "https://asvscxamcwirhgsdzanm.supabase.co/rest/v1/rpc/cancelar_turno",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"p_dni\": \"{{ $fromAI('dni', 'DNI, solo numeros', 'string') }}\", \"p_turno_id\": {{ $fromAI('turno_id', 'turno_id de mis_turnos', 'number') }} }",
+        "options": {},
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "supabaseApi"
+      },
+      "name": "cancelar_turno",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        240
+      ],
+      "credentials": {
+        "supabaseApi": {
+          "id": "yGq0lcSqrB9TzytR",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ respuesta: $json.output }) }}",
+        "options": {}
+      },
+      "name": "Respuesta",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        600,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Agente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agente": {
+      "main": [
+        [
+          {
+            "node": "Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memoria": {
+      "ai_memory": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_faq": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_disponibilidad": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "reservar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mis_turnos": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "cancelar_turno": {
+      "ai_tool": [
+        [
+          {
+            "node": "Agente",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
