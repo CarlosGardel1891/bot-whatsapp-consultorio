@@ -1,41 +1,103 @@
-# bot-whatsapp-consultorio
+# Bot de WhatsApp para un consultorio médico
 
-Bot de WhatsApp para un consultorio médico: responde preguntas frecuentes y saca turnos. Hecho con n8n y Google Gemini, con RAG sobre pgvector en Supabase, tool calling para los turnos, evals automáticas y observabilidad con Langfuse.
+Asistente de WhatsApp que responde las preguntas frecuentes de un consultorio y saca, cambia y cancela turnos. Está hecho con **n8n** y **Google Gemini**. Usa **RAG sobre pgvector (Supabase)**, **tool calling** para los turnos y un **MCP server** propio, y tiene **evals automáticas** con un LLM como juez.
 
-Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que se sume uno real.
+Funciona de punta a punta en un celular real con la WhatsApp Cloud API de Meta. El consultorio ("Centro Médico Demo") es ficticio.
 
-## Estado
+Ejemplo de conversación:
+
+```
+Paciente: Que turnos tenes libre?
+Bot:      ¿Para qué especialidad y en qué fecha los buscás?
+Paciente: cardiologia el jueves
+Bot:      Con la Dra. Sofía Acosta tengo el jueves 3/12 a las 15:00, 15:30, 16:00 y 16:30. ¿Te sirve alguno?
+```
+
+## Resultados medidos
+
+| Qué se midió | Resultado | Cómo |
+| --- | --- | --- |
+| Recuperación del RAG | **recall@3 = 93,8%** (45/48) | `evals/recall.py`, 48 preguntas con los fragmentos esperados |
+| Calidad de las respuestas | **47/50**: FAQ 30/30, urgencias 4/4, fuera de alcance 6/6, turnos 7/10* | `evals/calidad.py`: 50 preguntas al bot publicado y Gemini como juez |
+| Turnos de punta a punta | **20/20 conversaciones OK, 0 turnos superpuestos** | `evals/turnos.py`, contra la base real, incluye dos reservas simultáneas |
+| Latencia | **p50 3,4 s · p95 10,1 s** | Medida en las 50 preguntas, del webhook a la respuesta |
+| Costo | **~7.400 tokens y ~US$ 0,0007 por conversación** | Tokens reales de Gemini; costo estimado con precio de referencia del plan pago |
+| MCP server | **12/12 chequeos OK** | `evals/mcp_prueba.py`, como un cliente MCP real |
+
+\* Los 3 casos de turnos pendientes no fallaron por el bot: el plan gratis de Gemini (500 pedidos por día) se quedó sin cupo durante la corrida.
+
+Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 911 antes que nada.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    P[Paciente en WhatsApp] <--> M[WhatsApp Cloud API<br/>Meta]
+    M -- webhook --> W[n8n: flujo WhatsApp]
+    W --> A[n8n: agente de turnos<br/>Gemini + memoria por número]
+    A -- consultar_faq --> F[n8n: RAG de FAQ]
+    F --> E[Gemini embeddings] --> V[(Supabase pgvector<br/>faq_chunks)]
+    A -- ver / reservar / cancelar --> T[(Supabase<br/>turnos + reglas en SQL)]
+    W -- respuesta --> M
+    C[Claude Desktop / Cursor] -- MCP --> S[MCP server propio] --> T
+    S --> V
+    L[Langfuse] -. trazas, puntajes y costo .- EV[evals en Python]
+```
+
+- **Las reglas de negocio están en la base, no en el prompt.** Una restricción de exclusión de Postgres impide dos turnos superpuestos aunque lleguen dos reservas al mismo tiempo. Las funciones SQL validan días de atención, el rango de 30 días y un solo turno activo por profesional. Aunque el LLM se equivoque, no puede romper la agenda.
+- **Chunking elegido con datos.** Se compararon dos estrategias: por pregunta (40 fragmentos) y tamaño fijo (500 caracteres). Las dos dan 93,8%, y se eligió por pregunta porque le pasa al modelo solo el texto relevante.
+- **Evals con LLM como juez.** Las 50 preguntas están escritas como las escribiría un paciente: sin tildes, en minúscula, con errores. Cada respuesta se juzga contra la esperada y el resultado queda guardado en `evals/resultados/`, con las trazas en Langfuse.
+- **Fallas controladas.** Si Gemini no responde, el paciente igual recibe un mensaje que le pide escribir de nuevo y le recuerda el 911.
+
+## Stack
+
+n8n (cloud) · Google Gemini (`gemini-3.5-flash-lite` y `gemini-embedding-001`) · Supabase (Postgres + pgvector) · WhatsApp Cloud API · MCP (SDK oficial de Python) · Langfuse · Python 3.13
+
+## Cómo probarlo
+
+```bash
+pip install -r requirements.txt
+export GEMINI_API_KEY=... SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...
+python -m rag.ingesta            # carga las FAQ en pgvector
+python -m rag.agente             # chatear con el bot en la terminal
+python -m evals.recall -k 3      # recall del RAG
+python -m evals.turnos           # 20 conversaciones de turnos
+python -m mcp_server.servidor    # MCP server por stdio
+```
+
+Los flujos de n8n están en `n8n/` para importar. Cada sección de abajo explica las credenciales que necesitan.
+
+## Etapas
 
 | Etapa | Qué | Estado |
 | --- | --- | --- |
 | 0 | Datos del consultorio y set de evals | Hecha |
 | 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
 | 2 | Turnos con tool calling | Hecha |
-| 3 | Evals automáticas y Langfuse | Pendiente |
+| 3 | Evals automáticas y Langfuse | En curso |
 | 4 | Conexión a WhatsApp (Cloud API) | Hecha |
 | 5 | MCP server propio | Hecha |
 | 6 | Usuarios reales | Pendiente |
-| 7 | README final, demo y resultados | Pendiente |
+| 7 | README, demo y resultados | En curso |
+
+## Limitaciones conocidas
+
+- El plan gratis de Gemini corta a los 500 pedidos por día, unas 100 conversaciones. Con pacientes reales hay que pasar al plan pago, que además no usa los datos para entrenar.
+- El número de prueba de Meta solo le escribe a 5 números verificados. Para abrirlo al público hace falta un número propio y verificar la empresa.
 
 ## Estructura
 
-- `data/faq.md`: 40 preguntas frecuentes del consultorio, cada una con un ID (`F01`–`F40`). Es la fuente del RAG.
-- `evals/preguntas.jsonl`: 50 preguntas de prueba con la respuesta esperada y los IDs de FAQ que el RAG tendría que encontrar.
-- `supabase/migrations/`: tabla `faq_chunks` con pgvector y función `buscar_faq` (similitud coseno).
-- `rag/`: chunking, embeddings con Gemini (`gemini-embedding-001`, 768 dimensiones) y carga en Supabase.
-- `evals/recall.py`: mide recall@k del RAG.
-- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 911).
-- `rag/responder.py`: el flujo completo en Python (embedding, pgvector, Gemini `gemini-3.5-flash-lite`).
-- `n8n/faq_rag.json`: el mismo flujo en n8n, para importar.
-- `supabase/migrations/002_turnos.sql`: profesionales, horarios y turnos, con funciones para ver disponibilidad, reservar, listar y cancelar.
-- `rag/agente.py`: agente con tool calling de Gemini (FAQ + turnos).
-- `evals/turnos.py`: 20 conversaciones de prueba de punta a punta.
-- `n8n/agente_turnos.json`: el agente en n8n (AI Agent + Gemini + memoria por sesión + 5 herramientas HTTP).
-- `n8n/whatsapp.json`: conexión con WhatsApp Cloud API (webhook de Meta → agente → respuesta).
-- `mcp_server/servidor.py`: MCP server propio con las herramientas de turnos y FAQ.
-- `evals/mcp_prueba.py`: prueba del MCP server de punta a punta.
+- `data/faq.md`: 40 preguntas frecuentes (`F01`–`F40`), fuente del RAG.
+- `evals/`: set de 50 preguntas, recall, calidad con juez, turnos de punta a punta, prueba del MCP y resultados.
+- `supabase/migrations/`: pgvector (`faq_chunks`, `buscar_faq`) y turnos (tablas, restricción de exclusión y funciones).
+- `rag/`: chunking, embeddings, ingesta, respuesta simple y el agente con tool calling.
+- `prompts/`: instrucciones del bot.
+- `n8n/`: flujos para importar (FAQ, agente de turnos, WhatsApp).
+- `mcp_server/`: MCP server propio.
 
-## Set de evals
+# Detalle técnico
+
+### Set de evals
 
 Cada línea de `evals/preguntas.jsonl` tiene:
 
@@ -47,7 +109,7 @@ Cada línea de `evals/preguntas.jsonl` tiene:
 
 Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 911 o a la guardia antes que nada.
 
-## RAG (etapa 1)
+### RAG (etapa 1)
 
 Variables de entorno: `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
@@ -73,7 +135,7 @@ Empatan, pero `por_pregunta` es la elegida: cada fragmento de `tamano_fijo` mezc
 
 Para importarlo: en n8n, *Import from file*, y cargar dos credenciales: *Google Gemini (PaLM) API* con la API key y *Supabase API* con la URL del proyecto y la service role key.
 
-## Turnos (etapa 2)
+### Turnos (etapa 2)
 
 El agente (`rag/agente.py`) usa function calling de Gemini con 6 herramientas: `buscar_faq`, `ver_disponibilidad`, `reservar_turno`, `mis_turnos`, `cambiar_turno` y `cancelar_turno`. Las reglas de negocio viven en la base, no en el prompt:
 
@@ -92,7 +154,7 @@ Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens
 
 `n8n/agente_turnos.json`: Webhook `POST /turnos` con `{"sesion": "...", "mensaje": "..."}`. Un nodo AI Agent con Gemini, memoria de 20 mensajes por sesión y 5 herramientas: `consultar_faq` (llama al flujo de la etapa 1) y las 4 funciones de turnos de Supabase. Responde `{respuesta}`. La sesión va a ser el número de WhatsApp en la etapa 4.
 
-## WhatsApp (etapa 4)
+### WhatsApp (etapa 4)
 
 `n8n/whatsapp.json` conecta el agente con la [WhatsApp Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api) de Meta, usando el número de prueba gratis (hasta 5 destinatarios verificados).
 
@@ -111,7 +173,7 @@ Resultado: un "hola" desde un celular real llega al bot y vuelve la respuesta de
 
 Para importarlo: cambiar `CAMBIAR_POR_TOKEN_DE_VERIFICACION` por un texto propio, crear una credencial *Header Auth* con `Authorization: Bearer <token de Meta>` en el nodo *Enviar por WhatsApp*, activar el flujo y cargar en Meta la URL del webhook y el mismo token de verificación, suscribiendo el campo `messages`.
 
-## MCP server (etapa 5)
+### MCP server (etapa 5)
 
 `mcp_server/servidor.py` expone el consultorio como un servidor [MCP](https://modelcontextprotocol.io), así cualquier cliente (Claude Desktop, Cursor, un agente propio) puede sacar turnos o consultar las FAQ sin pasar por WhatsApp. Usa el SDK oficial de Python (`mcp` 2.x) y las mismas funciones que el agente, así que las reglas de la base siguen valiendo.
 
