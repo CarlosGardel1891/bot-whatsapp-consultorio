@@ -21,7 +21,7 @@ Sí. El edificio tiene rampa en la entrada y ascensor, y el consultorio tiene un
 No tenemos estacionamiento propio. Hay un estacionamiento pago a media cuadra, en Calle Falsa 456.
 
 ### F06. ¿Atienden urgencias?
-No. El consultorio atiende solo con turno programado. Ante una urgencia o emergencia, llamá al 107 (SAME) o andá a la guardia más cercana.
+No. El consultorio atiende solo con turno programado. Ante una urgencia o emergencia, llamá al 911 o andá a la guardia más cercana.
 
 ## Especialidades y profesionales
 
