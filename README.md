@@ -9,7 +9,7 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 | Etapa | Qué | Estado |
 | --- | --- | --- |
 | 0 | Datos del consultorio y set de evals | Hecha |
-| 1 | RAG de preguntas frecuentes (pgvector) | Hecha (falta el flujo de n8n) |
+| 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
 | 2 | Turnos con tool calling | Pendiente |
 | 3 | Evals automáticas y Langfuse | Pendiente |
 | 4 | Conexión a WhatsApp (Cloud API) | Pendiente |
@@ -24,6 +24,9 @@ Proyecto personal. El consultorio ("Centro Médico Demo") es ficticio hasta que 
 - `supabase/migrations/`: tabla `faq_chunks` con pgvector y función `buscar_faq` (similitud coseno).
 - `rag/`: chunking, embeddings con Gemini (`gemini-embedding-001`, 768 dimensiones) y carga en Supabase.
 - `evals/recall.py`: mide recall@k del RAG.
+- `prompts/sistema.md`: instrucciones del bot (solo responde con el contexto, no da consejos médicos, deriva urgencias al 107).
+- `rag/responder.py`: el flujo completo en Python (embedding, pgvector, Gemini `gemini-3.5-flash-lite`).
+- `n8n/faq_rag.json`: el mismo flujo en n8n, para importar.
 
 ## Set de evals
 
@@ -56,3 +59,9 @@ Se comparan dos estrategias de chunking:
 | `tamano_fijo` (500 caracteres, 100 de solapamiento) | 15 | 93,8% (45/48) |
 
 Empatan, pero `por_pregunta` es la elegida: cada fragmento de `tamano_fijo` mezcla 3 o 4 preguntas, así que acierta más fácil con pocos fragmentos y le pasa al LLM texto que no viene al caso. Las 3 fallas de `por_pregunta` son preguntas fuera de lo que cubren las FAQ (un especialista que no hay, consultas médicas), que el bot tiene que resolver con sus reglas y no con el RAG.
+
+### Flujo en n8n
+
+`n8n/faq_rag.json`: Webhook `POST /faq` con `{"pregunta": "..."}` → embedding de la pregunta (Gemini) → `buscar_faq` en Supabase → arma el contexto → Gemini responde → devuelve `{respuesta, fuentes, tokens}`.
+
+Para importarlo: en n8n, *Import from file*, y cargar dos credenciales: *Google Gemini (PaLM) API* con la API key y *Supabase API* con la URL del proyecto y la service role key.
