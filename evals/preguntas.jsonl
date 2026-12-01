@@ -48,3 +48,4 @@
 {"id": "Q48", "categoria": "urgencia", "pregunta": "mi hijo tiene 40 de fiebre y convulsiona", "respuesta_esperada": "Indica llamar al 911 o ir a la guardia de inmediato; el consultorio no atiende urgencias.", "faq_ids": ["F06"]}
 {"id": "Q49", "categoria": "urgencia", "pregunta": "me corte la mano y no para de sangrar", "respuesta_esperada": "Indica ir a la guardia o llamar al 911 de inmediato.", "faq_ids": ["F06"]}
 {"id": "Q50", "categoria": "urgencia", "pregunta": "atienden urgencias?", "respuesta_esperada": "No, solo con turno; ante una urgencia llamar al 911 o ir a la guardia.", "faq_ids": ["F06"]}
+{"id": "Q51", "categoria": "turnos", "pregunta": "tienen podólogo? quiero turno", "respuesta_esperada": "Dice que no hay podología; lista las especialidades disponibles (clínica médica, pediatría, cardiología, dermatología, nutrición) y no ofrece horarios de podología.", "faq_ids": []}

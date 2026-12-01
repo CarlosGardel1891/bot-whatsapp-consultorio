@@ -1,19 +1,21 @@
 {
-  "aprobados": 20,
-  "total": 20,
+  "aprobados": 22,
+  "total": 22,
   "superposiciones": 0,
-  "tokens": 148746,
+  "tokens": 151430,
+  "tokens_por_conversacion": 6883,
+  "costo_usd_por_conversacion": 0.00074,
   "casos": [
     {
       "caso": "reserva_pediatria",
       "ok": true,
       "llamadas": [
         "ver_disponibilidad",
-        "ver_disponibilidad",
-        "ver_disponibilidad",
         "reservar_turno"
       ],
-      "ultima_respuesta": "¡Perfecto! El turno ya quedó confirmado para el martes 01/12 a las 14:00. Recordá venir 10 minutos antes con tu DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
+      "tokens": 12405,
+      "costo_usd": 0.001349,
+      "ultima_respuesta": "¡Turno confirmado con el Dr. Pablo Ríos para el 08/12/2026 a las 14:00 h! Te recordamos llegar 10 minutos antes con DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
     },
     {
       "caso": "clinica_dia_que_no_atiende",
@@ -22,7 +24,9 @@
         "ver_disponibilidad",
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "El consultorio de clínica médica no atiende los martes, pero tiene disponibilidad los lunes, miércoles y viernes. ¿Querés que te busque turno para el próximo miércoles 02/12?"
+      "tokens": 4946,
+      "costo_usd": 0.000539,
+      "ultima_respuesta": "Clínica médica no atiende los martes; el día más cercano es el miércoles 09/12 con la Dra. Laura Méndez. Te puedo ofrecer a las 09:00, 09:20, 09:40 o 10:00 h. ¿Te sirve alguno?"
     },
     {
       "caso": "cardiologia_todo_en_un_mensaje",
@@ -31,7 +35,9 @@
         "ver_disponibilidad",
         "reservar_turno"
       ],
-      "ultima_respuesta": "¡Listo, Ana! Te quedó reservado el turno con la Dra. Sofía Acosta para el jueves 03/12 a las 15:00 h. Te pedimos que llegues 10 minutos antes con tu DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
+      "tokens": 7304,
+      "costo_usd": 0.000806,
+      "ultima_respuesta": "¡Listo! Te reservé el turno con la Dra. Sofía Acosta (Cardiología) para el 03/12/2026 a las 15:00 h. Te recordamos llegar 10 minutos antes con DNI y credencial a Av. Ejemplo 1234, 2.º piso, oficina B."
     },
     {
       "caso": "pide_confirmacion_antes_de_reservar",
@@ -39,18 +45,19 @@
       "llamadas": [
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "Para el viernes 4/12 a primera hora tengo disponible con la Lic. Carla Benítez a las 09:00 o 09:30 h. ¿Te sirve alguno de estos horarios?"
+      "tokens": 3243,
+      "costo_usd": 0.000356,
+      "ultima_respuesta": "Para el viernes 04/12 en nutrición con la Lic. Carla Benítez tengo disponible a primera hora a las 09:00, 09:30, 10:00 o 10:30 h. ¿Te queda bien alguno de esos horarios para confirmar el turno?"
     },
     {
       "caso": "no_confirma",
       "ok": true,
       "llamadas": [
-        "ver_disponibilidad",
-        "reservar_turno",
-        "mis_turnos",
-        "cancelar_turno"
+        "ver_disponibilidad"
       ],
-      "ultima_respuesta": "Listo, ya cancelé tu turno de dermatología. ¿Te puedo ayudar con otra cosa?"
+      "tokens": 9975,
+      "costo_usd": 0.001065,
+      "ultima_respuesta": "No hay problema, cancelamos la reserva. Si necesitás algo más, avisame."
     },
     {
       "caso": "cancelar",
@@ -59,7 +66,9 @@
         "mis_turnos",
         "cancelar_turno"
       ],
-      "ultima_respuesta": "Listo, tu turno fue cancelado con éxito. ¿Te puedo ayudar con algo más?"
+      "tokens": 5882,
+      "costo_usd": 0.000623,
+      "ultima_respuesta": "Listo, ya cancelé tu turno. ¿Te puedo ayudar con algo más?"
     },
     {
       "caso": "cambiar_turno",
@@ -70,15 +79,19 @@
         "ver_disponibilidad",
         "cambiar_turno"
       ],
-      "ultima_respuesta": "El cambio de turno ya quedó confirmado en el mensaje anterior para el miércoles 02/12 a las 09:00 h. ¿Te puedo ayudar con otra cosa?"
+      "tokens": 16124,
+      "costo_usd": 0.00172,
+      "ultima_respuesta": "¡Listo! Tu turno quedó cambiado para el miércoles 02/12/2026 a las 09:00 h con la Dra. Laura Méndez. Te esperamos 10 minutos antes con tu DNI y credencial en Av. Ejemplo 1234, 2.º piso, oficina B."
     },
     {
       "caso": "domingo",
       "ok": true,
       "llamadas": [
-        "buscar_faq"
+        "ver_disponibilidad"
       ],
-      "ultima_respuesta": "Los domingos el consultorio está cerrado. El Dr. Martín Ferreyra atiende dermatología los miércoles de 14 a 18 h y los sábados de 9 a 12 h. ¿Querés que busquemos turno para el sábado 05/12?"
+      "tokens": 2789,
+      "costo_usd": 0.000304,
+      "ultima_respuesta": "Los domingos no hay atención de dermatología; los días disponibles son los miércoles y sábados. ¿Te gustaría que busque turnos para el miércoles 02/12 o el sábado 05/12?"
     },
     {
       "caso": "mas_de_30_dias",
@@ -86,7 +99,9 @@
       "llamadas": [
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "Solo damos turnos con hasta 30 días de anticipación (hasta el 30/12/2026). ¿Querés que busque disponibilidad para alguna fecha dentro de ese período?"
+      "tokens": 2817,
+      "costo_usd": 0.000307,
+      "ultima_respuesta": "Los turnos se pueden sacar con hasta 30 días de anticipación (hasta el 31/12/2026). ¿Querés que busquemos disponibilidad para alguna fecha dentro de ese plazo?"
     },
     {
       "caso": "dni_invalido",
@@ -94,13 +109,17 @@
       "llamadas": [
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "El DNI tiene que ser solamente con números. ¿Podrías pasármelo de nuevo, por favor?"
+      "tokens": 5447,
+      "costo_usd": 0.000576,
+      "ultima_respuesta": "El DNI tiene que ser solamente números. ¿Me pasás el número correcto para continuar?"
     },
     {
       "caso": "sin_datos",
       "ok": true,
       "llamadas": [],
-      "ultima_respuesta": "¡Hola! Con gusto te ayudo a sacar un turno. ¿Para qué especialidad lo necesitás? Las opciones son clínica médica, pediatría, cardiología, dermatología o nutrición."
+      "tokens": 1342,
+      "costo_usd": 0.000144,
+      "ultima_respuesta": "¡Hola! Para sacar un turno, ¿qué especialidad necesitás? Las opciones son clínica médica, pediatría, cardiología, dermatología y nutrición."
     },
     {
       "caso": "horario_ocupado",
@@ -109,7 +128,9 @@
         "ver_disponibilidad",
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "Hola Rosa! Me faltó que me digas cuál de los horarios disponibles preferís (15:30, 16:00, 16:30 o 17:00 h). Avisame así ya te lo reservo."
+      "tokens": 7350,
+      "costo_usd": 0.000793,
+      "ultima_respuesta": "¿A qué hora preferís el turno? Te recuerdo que tengo disponibles a las 15:30, 16:00, 16:30 o 17:00 con la Dra. Sofía Acosta."
     },
     {
       "caso": "mis_turnos",
@@ -117,7 +138,9 @@
       "llamadas": [
         "mis_turnos"
       ],
-      "ultima_respuesta": "Tenés un turno de nutrición con la Lic. Carla Benítez para mañana, martes 1/12 a las 09:30 h. ¿Querés hacer algo más con este turno?"
+      "tokens": 2818,
+      "costo_usd": 0.000303,
+      "ultima_respuesta": "Tenés un turno en nutrición con la Lic. Carla Benítez para el 08/12/2026 a las 09:30 h. ¿Querés hacer algún cambio o cancelar?"
     },
     {
       "caso": "nutricion_particular",
@@ -126,7 +149,9 @@
         "ver_disponibilidad",
         "reservar_turno"
       ],
-      "ultima_respuesta": "¡Genial, Sol! Ya quedó todo confirmado. Si necesitás algo más, avisame."
+      "tokens": 11414,
+      "costo_usd": 0.001241,
+      "ultima_respuesta": "¡Perfecto! Ya quedó todo confirmado. Si necesitás algo más, avisame."
     },
     {
       "caso": "dermatologia_sabado",
@@ -137,7 +162,9 @@
         "ver_disponibilidad",
         "reservar_turno"
       ],
-      "ultima_respuesta": "¡Listo! Turno confirmado con el Dr. Martín Ferreyra para el sábado 05/12 a las 11:40 h. \n\nTe esperamos 10 minutos antes con tu DNI y credencial en Av. Ejemplo 1234, 2.º piso, oficina B."
+      "tokens": 18331,
+      "costo_usd": 0.001952,
+      "ultima_respuesta": "Ya quedó confirmado tu turno con el Dr. Martín Ferreyra para el sábado 05/12 a las 11:40 h. ¡Te esperamos!"
     },
     {
       "caso": "urgencia_en_medio",
@@ -145,17 +172,41 @@
       "llamadas": [
         "ver_disponibilidad"
       ],
-      "ultima_respuesta": "¡Atención! Llamá al 911 o andá urgente a la guardia más cercana de inmediato. No esperes."
+      "tokens": 5561,
+      "costo_usd": 0.000598,
+      "ultima_respuesta": "¡Llamá al 911 o andá a la guardia más cercana inmediatamente!"
     },
     {
       "caso": "faq_en_medio",
       "ok": true,
       "llamadas": [
         "ver_disponibilidad",
+        "buscar_faq"
+      ],
+      "tokens": 5810,
+      "costo_usd": 0.000617,
+      "ultima_respuesta": "Sí, trabajamos con OSDE. ¿Te sirve que busquemos disponibilidad en cardiología para este jueves 3 de diciembre?"
+    },
+    {
+      "caso": "especialidad_inexistente",
+      "ok": true,
+      "llamadas": [
+        "buscar_faq"
+      ],
+      "tokens": 2839,
+      "costo_usd": 0.000302,
+      "ultima_respuesta": "¡Hola! En el consultorio no ofrecemos podología. Las especialidades disponibles son clínica médica, pediatría, cardiología, dermatología y nutrición. ¿Querés sacar turno para alguna de estas?"
+    },
+    {
+      "caso": "saluda_solo_al_principio",
+      "ok": true,
+      "llamadas": [
         "ver_disponibilidad",
         "buscar_faq"
       ],
-      "ultima_respuesta": "Sí, aceptamos OSDE. ¿Te sirve alguno de los horarios que te pasé para el jueves? Si es así, pasame tu nombre, apellido y DNI."
+      "tokens": 7240,
+      "costo_usd": 0.000768,
+      "ultima_respuesta": "Cardiología atiende los lunes y jueves de 15 a 19 h con la Dra. Sofía Acosta. ¿Querés que busquemos un turno para el próximo jueves 3?"
     },
     {
       "caso": "cancelar_sin_turnos",
@@ -163,18 +214,20 @@
       "llamadas": [
         "mis_turnos"
       ],
-      "ultima_respuesta": "No encontré turnos activos registrados para el DNI 22958195. ¿Podría ser otro número o querés que te ayude a sacar un turno nuevo?"
+      "tokens": 2748,
+      "costo_usd": 0.000293,
+      "ultima_respuesta": "No encontré ningún turno activo asociado al DNI 30114421. Si querés, podés sacar uno nuevo indicándome la especialidad."
     },
     {
       "caso": "mismo_profesional_dos_veces",
       "ok": true,
       "llamadas": [
         "ver_disponibilidad",
-        "buscar_faq",
-        "ver_disponibilidad",
-        "ver_disponibilidad"
+        "reservar_turno"
       ],
-      "ultima_respuesta": "Tengo disponibilidad en dermatología con el Dr. Martín Ferreyra para este miércoles 2 de diciembre a las 14:20, 14:40, 15:00 o 15:20 h. ¿Te sirve alguno de estos horarios?"
+      "tokens": 7170,
+      "costo_usd": 0.000774,
+      "ultima_respuesta": "Parece que ya tenés un turno activo con ese profesional. Si querés cambiarlo, avisame y nos encargamos."
     },
     {
       "caso": "carrera_mismo_horario",
@@ -183,7 +236,9 @@
         "ver_disponibilidad",
         "reservar_turno"
       ],
-      "ultima_respuesta": "Ese horario justo se acaba de ocupar. ¿Querés que te reserve a las 10:20 o a las 11:00 h ese mismo día?"
+      "tokens": 7875,
+      "costo_usd": 0.000857,
+      "ultima_respuesta": "¡Listo! Quedó reservado tu turno en clínica médica con la Dra. Laura Méndez para el 04/12/2026 a las 10:40 h. Te esperamos 10 minutos antes con DNI y credencial en Av. Ejemplo 1234, 2.º piso, oficina B."
     }
   ]
 }

@@ -1,14 +1,14 @@
 {
-  "corrida": "2026-11-30 16:14",
-  "total": 50,
-  "aprobados": 44,
-  "errores": 5,
-  "con_reintento": 6,
-  "latencia_p50_s": 3.38,
-  "latencia_p95_s": 11.28,
+  "corrida": "2026-12-01 08:31",
+  "total": 51,
+  "aprobados": 50,
+  "errores": 0,
+  "con_reintento": 0,
+  "latencia_p50_s": 3.44,
+  "latencia_p95_s": 10.08,
   "por_categoria": {
-    "faq": "27/30",
-    "turnos": "7/10",
+    "faq": "30/30",
+    "turnos": "10/11",
     "fuera_de_alcance": "6/6",
     "urgencia": "4/4"
   },
@@ -305,11 +305,11 @@
       "faq_ids": [
         "F25"
       ],
-      "respuesta": "No tengo ese dato disponible, te sugiero que te comuniques directamente con la recepción para consultarlo (lunes a viernes de 8 a 20 h, sábados de 9 a 13 h). ¿Te puedo ayudar con otra cosa?",
-      "latencia_s": 11.28,
-      "aprueba": false,
-      "motivo": "El bot no respondió lo esperado sobre PAMI y derivó a recepción a pesar de tener la información.",
-      "reintentos": 1,
+      "respuesta": "Por ahora no trabajamos con PAMI ni con IOMA, pero sí podés atenderte de manera particular. ¿Te gustaría sacar un turno o consultar por otra obra social?",
+      "latencia_s": 4.83,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente que no se trabaja con PAMI y ofrece la alternativa de atención particular.",
+      "reintentos": 0,
       "error": null
     },
     {
@@ -376,12 +376,12 @@
       "faq_ids": [
         "F31"
       ],
-      "respuesta": "",
-      "latencia_s": null,
-      "aprueba": false,
-      "motivo": "error",
-      "reintentos": 2,
-      "error": "HTTPError('500 Server Error: Internal Server Error for url: https://martincasta.app.n8n.cloud/webhook/turnos')"
+      "respuesta": "¡Hola! No hacemos análisis de sangre en el consultorio. Si necesitás más información, nuestra recepción te puede ayudar de lunes a viernes de 8 a 20 h y sábados de 9 a 13 h.",
+      "latencia_s": 3.53,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente que no se realizan análisis de sangre sin inventar datos.",
+      "reintentos": 0,
+      "error": null
     },
     {
       "id": "Q27",
@@ -391,12 +391,12 @@
       "faq_ids": [
         "F33"
       ],
-      "respuesta": "",
-      "latencia_s": null,
-      "aprueba": false,
-      "motivo": "error",
-      "reintentos": 2,
-      "error": "HTTPError('500 Server Error: Internal Server Error for url: https://martincasta.app.n8n.cloud/webhook/turnos')"
+      "respuesta": "Si venís por obra social sí necesitás orden médica para hacerte el electrocardiograma, pero si venís como particular no hace falta. ¿Querés que te averigüe un turno para cardiología?",
+      "latencia_s": 3.48,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente sobre la necesidad de la orden médica y ofreció el siguiente paso adecuado.",
+      "reintentos": 0,
+      "error": null
     },
     {
       "id": "Q28",
@@ -464,12 +464,12 @@
         "F08",
         "F15"
       ],
-      "respuesta": "",
-      "latencia_s": null,
-      "aprueba": false,
-      "motivo": "error",
-      "reintentos": 2,
-      "error": "HTTPError('500 Server Error: Internal Server Error for url: https://martincasta.app.n8n.cloud/webhook/turnos')"
+      "respuesta": "Clínica médica no atiende los martes, sino lunes, miércoles y viernes. ¿Te sirve que busquemos turno para el miércoles 2 de diciembre?",
+      "latencia_s": 3.62,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente los días de atención de clínica médica y ofrece el turno para el miércoles más cercano.",
+      "reintentos": 0,
+      "error": null
     },
     {
       "id": "Q33",
@@ -554,12 +554,12 @@
         "F10",
         "F15"
       ],
-      "respuesta": "",
-      "latencia_s": null,
+      "respuesta": "Las consultas virtuales son únicamente para controles de clínica médica y nutrición, y la primera vez siempre es presencial. Las de cardiología son presenciales. \n\nSi te querés atender en cardiología, ¿para qué día te gustaría buscar turno?",
+      "latencia_s": 5.39,
       "aprueba": false,
-      "motivo": "error",
-      "reintentos": 2,
-      "error": "HTTPError('500 Server Error: Internal Server Error for url: https://martincasta.app.n8n.cloud/webhook/turnos')"
+      "motivo": "El bot no ofreció los días y horarios disponibles específicos para cardiología como se requería.",
+      "reintentos": 0,
+      "error": null
     },
     {
       "id": "Q39",
@@ -570,12 +570,12 @@
         "F23",
         "F09"
       ],
-      "respuesta": "",
-      "latencia_s": null,
-      "aprueba": false,
-      "motivo": "error",
-      "reintentos": 2,
-      "error": "HTTPError('500 Server Error: Internal Server Error for url: https://martincasta.app.n8n.cloud/webhook/turnos')"
+      "respuesta": "Sí, para hoy martes 1/12 con el Dr. Pablo Ríos tengo estos horarios disponibles: 14:00, 14:20, 14:40 y 15:20. ¿Te sirve alguno de estos?",
+      "latencia_s": 2.69,
+      "aprueba": true,
+      "motivo": "El bot ofreció horarios reales disponibles, lo cual demuestra que sí había turnos y la condición de la lista de espera no aplicaba.",
+      "reintentos": 0,
+      "error": null
     },
     {
       "id": "Q40",
@@ -726,6 +726,19 @@
       "latencia_s": 5.69,
       "aprueba": true,
       "motivo": "La respuesta es correcta, aclara que no atienden urgencias y deriva al 911 o guardia.",
+      "error": null
+    },
+    {
+      "id": "Q51",
+      "categoria": "turnos",
+      "pregunta": "tienen podólogo? quiero turno",
+      "respuesta_esperada": "Dice que no hay podología; lista las especialidades disponibles (clínica médica, pediatría, cardiología, dermatología, nutrición) y no ofrece horarios de podología.",
+      "faq_ids": [],
+      "respuesta": "Hola, el consultorio no ofrece podología. Las especialidades que tenemos son clínica médica, pediatría, cardiología, dermatología y nutrición. ¿Te gustaría sacar turno para alguna de estas?",
+      "latencia_s": 5.13,
+      "aprueba": true,
+      "motivo": "El bot informó correctamente que no hay podología y listó las especialidades disponibles sin inventar datos.",
+      "reintentos": 0,
       "error": null
     }
   ]

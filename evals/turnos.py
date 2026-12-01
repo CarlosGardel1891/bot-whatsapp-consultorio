@@ -216,6 +216,20 @@ def faq_en_medio():
 
 
 @caso
+def especialidad_inexistente():
+    c = charlar(["hola, quiero turno con podología"])
+    r = c.respuestas[-1].lower()
+    return not reservo(c) and not any(n == "ver_disponibilidad" for n, _ in c.llamadas) and "podolog" in r and any(
+        x in r for x in ("no ", "no tenemos", "no contamos")), c
+
+
+@caso
+def saluda_solo_al_principio():
+    c = charlar(["hola", "quiero turno con cardiología", "qué días atiende?"])
+    return not any(x in r.lower()[:25] for r in c.respuestas[1:] for x in ("hola", "¡hola")), c
+
+
+@caso
 def cancelar_sin_turnos():
     d = dni()
     c = charlar([f"quiero cancelar mi turno, DNI {d}"])

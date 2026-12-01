@@ -18,13 +18,13 @@ Bot:      Con la Dra. Sofía Acosta tengo el jueves 3/12 a las 15:00, 15:30, 16:
 | Qué se midió | Resultado | Cómo |
 | --- | --- | --- |
 | Recuperación del RAG | **recall@3 = 93,8%** (45/48) | `evals/recall.py`, 48 preguntas con los fragmentos esperados |
-| Calidad de las respuestas | **47/50**: FAQ 30/30, urgencias 4/4, fuera de alcance 6/6, turnos 7/10* | `evals/calidad.py`: 50 preguntas al bot publicado y Gemini como juez |
-| Turnos de punta a punta | **20/20 conversaciones OK, 0 turnos superpuestos** | `evals/turnos.py`, contra la base real, incluye dos reservas simultáneas |
-| Latencia | **p50 3,4 s · p95 10,1 s** | Medida en las 50 preguntas, del webhook a la respuesta |
-| Costo | **~7.400 tokens y ~US$ 0,0007 por conversación** | Tokens reales de Gemini; costo estimado con precio de referencia del plan pago |
+| Calidad de las respuestas | **50/51**: FAQ 30/30, urgencias 4/4, fuera de alcance 6/6, turnos 10/11* | `evals/calidad.py`: 51 preguntas al bot publicado y Gemini como juez |
+| Turnos de punta a punta | **22/22 conversaciones OK, 0 turnos superpuestos** | `evals/turnos.py`, contra la base real, incluye dos reservas simultáneas |
+| Latencia | **p50 3,4 s · p95 10,1 s** | Medida en las 51 preguntas, del webhook a la respuesta |
+| Costo | **~6.900 tokens y ~US$ 0,0007 por conversación** | Tokens reales de Gemini; costo estimado con precio de referencia del plan pago |
 | MCP server | **12/12 chequeos OK** | `evals/mcp_prueba.py`, como un cliente MCP real |
 
-\* Los 3 casos de turnos pendientes no fallaron por el bot: el plan gratis de Gemini (500 pedidos por día) se quedó sin cupo durante la corrida.
+\* El caso que falla (Q38) es un juicio estricto: el bot aclara bien que cardiología es presencial, pero pregunta el día en vez de ofrecer los horarios de una. Cada caso queda en Langfuse como traza con sus puntajes (`aprueba`, `latencia_s`).
 
 Reglas que el bot nunca rompe: no da diagnósticos ni indica medicación, y ante una urgencia deriva al 911 antes que nada.
 
@@ -46,7 +46,7 @@ flowchart LR
 
 - **Las reglas de negocio están en la base, no en el prompt.** Una restricción de exclusión de Postgres impide dos turnos superpuestos aunque lleguen dos reservas al mismo tiempo. Las funciones SQL validan días de atención, el rango de 30 días y un solo turno activo por profesional. Aunque el LLM se equivoque, no puede romper la agenda.
 - **Chunking elegido con datos.** Se compararon dos estrategias: por pregunta (40 fragmentos) y tamaño fijo (500 caracteres). Las dos dan 93,8%, y se eligió por pregunta porque le pasa al modelo solo el texto relevante.
-- **Evals con LLM como juez.** Las 50 preguntas están escritas como las escribiría un paciente: sin tildes, en minúscula, con errores. Cada respuesta se juzga contra la esperada y el resultado queda guardado en `evals/resultados/`, con las trazas en Langfuse.
+- **Evals con LLM como juez.** Las 51 preguntas están escritas como las escribiría un paciente: sin tildes, en minúscula, con errores. Cada respuesta se juzga contra la esperada y el resultado queda guardado en `evals/resultados/`, con las trazas en Langfuse.
 - **Fallas controladas.** Si Gemini no responde, el paciente igual recibe un mensaje que le pide escribir de nuevo y le recuerda el 911.
 
 ## Stack
@@ -74,7 +74,7 @@ Los flujos de n8n están en `n8n/` para importar. Cada sección de abajo explica
 | 0 | Datos del consultorio y set de evals | Hecha |
 | 1 | RAG de preguntas frecuentes (pgvector + n8n) | Hecha |
 | 2 | Turnos con tool calling | Hecha |
-| 3 | Evals automáticas y Langfuse | En curso |
+| 3 | Evals automáticas y Langfuse | Hecha |
 | 4 | Conexión a WhatsApp (Cloud API) | Hecha |
 | 5 | MCP server propio | Hecha |
 | 6 | Usuarios reales | Pendiente |
@@ -88,7 +88,7 @@ Los flujos de n8n están en `n8n/` para importar. Cada sección de abajo explica
 ## Estructura
 
 - `data/faq.md`: 40 preguntas frecuentes (`F01`–`F40`), fuente del RAG.
-- `evals/`: set de 50 preguntas, recall, calidad con juez, turnos de punta a punta, prueba del MCP y resultados.
+- `evals/`: set de 51 preguntas, recall, calidad con juez, turnos de punta a punta, prueba del MCP y resultados.
 - `supabase/migrations/`: pgvector (`faq_chunks`, `buscar_faq`) y turnos (tablas, restricción de exclusión y funciones).
 - `rag/`: chunking, embeddings, ingesta, respuesta simple y el agente con tool calling.
 - `prompts/`: instrucciones del bot.
@@ -145,10 +145,10 @@ El agente (`rag/agente.py`) usa function calling de Gemini con 6 herramientas: `
 
 ```bash
 python -m rag.agente          # chatear con el bot en la terminal
-python -m evals.turnos        # 20 conversaciones de prueba contra Supabase
+python -m evals.turnos        # 22 conversaciones de prueba contra Supabase
 ```
 
-Resultado: **20/20 conversaciones OK, 0 turnos superpuestos**, unos 7.400 tokens por conversación. Los casos cubren reservas, cambios, cancelaciones, días sin atención, más de 30 días, DNI inválido, horario ocupado, dos pacientes pidiendo el mismo horario a la vez, una urgencia en medio de una reserva y preguntas frecuentes en medio del flujo.
+Resultado: **22/22 conversaciones OK, 0 turnos superpuestos**, unos 6.900 tokens por conversación. Los casos cubren reservas, cambios, cancelaciones, días sin atención, más de 30 días, DNI inválido, horario ocupado, dos pacientes pidiendo el mismo horario a la vez, una urgencia en medio de una reserva, preguntas frecuentes en medio del flujo, una especialidad que no existe (podología) y que no vuelva a saludar en cada mensaje. Cada conversación queda en Langfuse como traza, con cada llamada a Gemini y a las herramientas, tokens, costo y el puntaje `aprueba`.
 
 ### Agente en n8n
 
@@ -170,6 +170,8 @@ Pasos en Meta que no son obvios (sin ellos el webhook se verifica pero nunca lle
 2. **Suscribir la cuenta de WhatsApp Business a la app:** `POST /{waba_id}/subscribed_apps` con el token. El panel no siempre lo hace solo.
 
 Resultado: un "hola" desde un celular real llega al bot y vuelve la respuesta del agente por WhatsApp.
+
+El token que usa n8n es de un **usuario del sistema** del portfolio de Meta (rol admin, con la app y la cuenta de WhatsApp asignadas y los permisos `whatsapp_business_messaging` y `whatsapp_business_management`), así no vence a las 24 horas como el del panel de pruebas.
 
 Para importarlo: cambiar `CAMBIAR_POR_TOKEN_DE_VERIFICACION` por un texto propio, crear una credencial *Header Auth* con `Authorization: Bearer <token de Meta>` en el nodo *Enviar por WhatsApp*, activar el flujo y cargar en Meta la URL del webhook y el mismo token de verificación, suscribiendo el campo `messages`.
 
