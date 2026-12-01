@@ -6,7 +6,7 @@ Uso interactivo: python -m rag.agente
 import json
 import os
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -126,12 +126,29 @@ def cambiar_turno(dni: str, turno_id: int, nuevo_inicio: str) -> dict:
     return nuevo
 
 
+# Precio de referencia por millón de tokens (USD) para estimar el costo con plan pago.
+# El plan gratis no cobra; se puede ajustar con PRECIO_ENTRADA_USD / PRECIO_SALIDA_USD.
+PRECIO_ENTRADA = float(os.environ.get("PRECIO_ENTRADA_USD", "0.10"))
+PRECIO_SALIDA = float(os.environ.get("PRECIO_SALIDA_USD", "0.40"))
+
+
+def _ahora_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
 class Conversacion:
-    def __init__(self, ahora: datetime | None = None):
+    def __init__(self, ahora: datetime | None = None, langfuse=None, traza: str | None = None):
         self.historial: list[dict] = []
         self.llamadas: list[tuple[str, dict]] = []
         self.tokens = 0
+        self.tokens_entrada = 0
+        self.tokens_salida = 0
         self.ahora = ahora or datetime.now(ZONA)
+        self.lf, self.traza = langfuse, traza
+
+    @property
+    def costo_usd(self) -> float:
+        return (self.tokens_entrada * PRECIO_ENTRADA + self.tokens_salida * PRECIO_SALIDA) / 1_000_000
 
     def enviar(self, mensaje: str) -> str:
         self.historial.append({"role": "user", "parts": [{"text": mensaje}]})
@@ -140,6 +157,7 @@ class Conversacion:
             cuerpo = {"systemInstruction": {"parts": [{"text": SISTEMA + hoy}]},
                       "contents": self.historial, "tools": HERRAMIENTAS,
                       "generationConfig": {"temperature": 0.2}}
+            inicio = _ahora_utc()
             for intento in range(6):
                 r = requests.post(URL, json=cuerpo, headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]}, timeout=90)
                 if r.status_code not in (429, 500, 503):
@@ -147,8 +165,17 @@ class Conversacion:
                 time.sleep(5 * 2 ** intento)
             r.raise_for_status()
             datos = r.json()
-            self.tokens += datos.get("usageMetadata", {}).get("totalTokenCount", 0)
+            uso = datos.get("usageMetadata", {})
+            self.tokens += uso.get("totalTokenCount", 0)
+            entrada = uso.get("promptTokenCount", 0)
+            salida = uso.get("totalTokenCount", 0) - entrada
+            self.tokens_entrada += entrada
+            self.tokens_salida += salida
             contenido = datos["candidates"][0]["content"]
+            if self.lf:
+                self.lf.generacion(self.traza, MODELO, inicio, _ahora_utc(), self.historial[-1]["parts"],
+                                   contenido.get("parts"), entrada, salida,
+                                   (entrada * PRECIO_ENTRADA + salida * PRECIO_SALIDA) / 1_000_000)
             self.historial.append(contenido)
             llamadas = [p["functionCall"] for p in contenido.get("parts", []) if "functionCall" in p]
             if not llamadas:
@@ -157,10 +184,13 @@ class Conversacion:
             for c in llamadas:
                 args = c.get("args", {})
                 self.llamadas.append((c["name"], args))
+                t0 = _ahora_utc()
                 try:
                     res = ejecutar(c["name"], args)
                 except requests.HTTPError as e:
                     res = {"error": e.response.text[:300]}
+                if self.lf:
+                    self.lf.herramienta(self.traza, c["name"], t0, _ahora_utc(), args, res)
                 respuestas.append({"functionResponse": {"name": c["name"], "response": {"resultado": res}}})
             self.historial.append({"role": "user", "parts": respuestas})
         return "Perdón, no pude resolverlo. Te paso con recepción."

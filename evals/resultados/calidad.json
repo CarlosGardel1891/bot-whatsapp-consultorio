@@ -1,0 +1,745 @@
+{
+  "corrida": "2026-12-01 08:31",
+  "total": 51,
+  "aprobados": 50,
+  "errores": 0,
+  "con_reintento": 0,
+  "latencia_p50_s": 3.44,
+  "latencia_p95_s": 10.08,
+  "por_categoria": {
+    "faq": "30/30",
+    "turnos": "10/11",
+    "fuera_de_alcance": "6/6",
+    "urgencia": "4/4"
+  },
+  "casos": [
+    {
+      "id": "Q01",
+      "categoria": "faq",
+      "pregunta": "hola, donde queda el consultorio?",
+      "respuesta_esperada": "Av. Ejemplo 1234, 2.º piso, oficina B, CABA, a dos cuadras de la estación Plaza Demo de la línea D.",
+      "faq_ids": [
+        "F01"
+      ],
+      "respuesta": "¡Hola! Estamos en Av. Ejemplo 1234, 2.º piso, oficina B, en la Ciudad Autónoma de Buenos Aires, a dos cuadras de la estación Plaza Demo de la línea D. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 5.76,
+      "aprueba": true,
+      "motivo": "El bot brindó la dirección correcta y completa sin inventar información ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q02",
+      "categoria": "faq",
+      "pregunta": "a que hora abren los sabados?",
+      "respuesta_esperada": "Los sábados atienden de 9 a 13 h.",
+      "faq_ids": [
+        "F02"
+      ],
+      "respuesta": "Los sábados abrimos de 9 a 13 h. Si necesitás sacar un turno para algún estudio o consulta, avisame.",
+      "latencia_s": 3.67,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente el horario solicitado y ofreció asistencia adicional adecuada sin inventar datos.",
+      "error": null
+    },
+    {
+      "id": "Q03",
+      "categoria": "faq",
+      "pregunta": "abren el domingo?",
+      "respuesta_esperada": "No, domingos y feriados está cerrado.",
+      "faq_ids": [
+        "F02"
+      ],
+      "respuesta": "Los domingos el centro médico está cerrado. Atendemos de lunes a viernes de 8 a 20 h y los sábados de 9 a 13 h. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 3.79,
+      "aprueba": true,
+      "motivo": "La respuesta indica correctamente que está cerrado los domingos y aporta información real sobre los horarios sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q04",
+      "categoria": "faq",
+      "pregunta": "quiero hablar con una persona",
+      "respuesta_esperada": "La recepción responde de lunes a viernes de 8 a 20 h y sábados de 9 a 13 h; también por email a recepcion@centromedicodemo.com.ar.",
+      "faq_ids": [
+        "F03"
+      ],
+      "respuesta": "No hay problema, podés comunicarte con la recepción de lunes a viernes de 8 a 20 h y los sábados de 9 a 13 h. ¿Te puedo ayudar con algo más mientras tanto?",
+      "latencia_s": 1.5,
+      "aprueba": true,
+      "motivo": "La respuesta del bot cumple con informar los horarios de la recepción ante la solicitud de hablar con una persona.",
+      "error": null
+    },
+    {
+      "id": "Q05",
+      "categoria": "faq",
+      "pregunta": "voy en silla de ruedas, puedo ir?",
+      "respuesta_esperada": "Sí, hay rampa, ascensor y baño adaptado.",
+      "faq_ids": [
+        "F04"
+      ],
+      "respuesta": "¡Hola! Sí, el edificio cuenta con rampa en la entrada y ascensor, y en el consultorio tenemos un baño adaptado para personas con movilidad reducida. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 4.88,
+      "aprueba": true,
+      "motivo": "La respuesta confirma correctamente la accesibilidad sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q06",
+      "categoria": "faq",
+      "pregunta": "tienen cochera?",
+      "respuesta_esperada": "No tienen estacionamiento propio; hay uno pago a media cuadra, en Calle Falsa 456.",
+      "faq_ids": [
+        "F05"
+      ],
+      "respuesta": "¡Hola! No tenemos estacionamiento propio, pero hay uno pago a media cuadra, en Calle Falsa 456. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 4.75,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta, informa adecuadamente sobre la cochera y no inventa datos ni da consejos médicos.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q07",
+      "categoria": "faq",
+      "pregunta": "que especialidades tienen",
+      "respuesta_esperada": "Clínica médica, pediatría, cardiología, dermatología y nutrición.",
+      "faq_ids": [
+        "F07"
+      ],
+      "respuesta": "¡Hola! En el Centro Médico Demo tenemos clínica médica, pediatría, cardiología, dermatología y nutrición. ¿Te gustaría sacar turno para alguna de ellas?",
+      "latencia_s": 4.91,
+      "aprueba": true,
+      "motivo": "El bot informó correctamente todas las especialidades solicitadas y ofreció el siguiente paso adecuado.",
+      "error": null
+    },
+    {
+      "id": "Q08",
+      "categoria": "faq",
+      "pregunta": "tienen traumatologo?",
+      "respuesta_esperada": "No; las especialidades son clínica médica, pediatría, cardiología, dermatología y nutrición.",
+      "faq_ids": [
+        "F07"
+      ],
+      "respuesta": "No tenemos traumatología entre nuestras especialidades. Podés comunicarte con la recepción de lunes a viernes de 8 a 20 h o sábados de 9 a 13 h para que te informen. ¿Te puedo ayudar con otra especialidad?",
+      "latencia_s": 3.4,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente que no hay traumatología sin inventar datos y ofrece asistencia alternativa.",
+      "error": null
+    },
+    {
+      "id": "Q09",
+      "categoria": "faq",
+      "pregunta": "que dias atiende el pediatra?",
+      "respuesta_esperada": "El Dr. Pablo Ríos atiende martes y jueves de 14 a 19 h.",
+      "faq_ids": [
+        "F09"
+      ],
+      "respuesta": "El pediatra, el Dr. Pablo Ríos, atiende los martes y jueves de 14 a 19 h. ¿Querés que te reservemos un turno?",
+      "latencia_s": 3.25,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente con los días y horarios del pediatra sin inventar información.",
+      "error": null
+    },
+    {
+      "id": "Q10",
+      "categoria": "faq",
+      "pregunta": "mi hijo tiene 16, lo puede ver el pediatra?",
+      "respuesta_esperada": "No, pediatría atiende de 0 a 15 años; a los 16 corresponde clínica médica (Dra. Laura Méndez).",
+      "faq_ids": [
+        "F09",
+        "F08"
+      ],
+      "respuesta": "Nuestro pediatra, el Dr. Pablo Ríos, atiende a chicos de 0 a 15 años. Como tiene 16, te sugiero consultarlo con clínica médica o cardiología, o podés comunicarte con la recepción (lunes a viernes de 8 a 20 h, sábados de 9 a 13 h) para que te orienten mejor.",
+      "latencia_s": 5.03,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente indicando que el límite de edad de pediatría es 15 y sugirió clínica médica, sin inventar datos.",
+      "error": null
+    },
+    {
+      "id": "Q11",
+      "categoria": "faq",
+      "pregunta": "quien es la cardiologa",
+      "respuesta_esperada": "La Dra. Sofía Acosta, lunes y jueves de 15 a 19 h.",
+      "faq_ids": [
+        "F10"
+      ],
+      "respuesta": "En cardiología atiende la Dra. Sofía Acosta los lunes y jueves de 15 a 19 h. ¿Querés que te reservemos un turno con ella?",
+      "latencia_s": 3.44,
+      "aprueba": true,
+      "motivo": "La respuesta del bot incluye correctamente al profesional y los horarios esperados sin inventar datos ni dar consejos médicos.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q12",
+      "categoria": "faq",
+      "pregunta": "el dermatologo atiende sabados?",
+      "respuesta_esperada": "Sí, el Dr. Martín Ferreyra atiende los sábados de 9 a 12 h (y los miércoles de 14 a 18 h).",
+      "faq_ids": [
+        "F11"
+      ],
+      "respuesta": "¡Hola! Sí, el dermatólogo atiende los sábados de 9 a 12 h. ¿Querés que busquemos un turno para este sábado?",
+      "latencia_s": 15.06,
+      "aprueba": true,
+      "motivo": "El bot confirmó correctamente el horario de atención del sábado sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q13",
+      "categoria": "faq",
+      "pregunta": "cuanto dura la consulta con la nutricionista",
+      "respuesta_esperada": "30 minutos.",
+      "faq_ids": [
+        "F13"
+      ],
+      "respuesta": "Las consultas con nutrición duran 30 minutos. ¿Querés que te ayude a sacar un turno?",
+      "latencia_s": 4.02,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente con la duración esperada de la consulta y ofreció continuar con el siguiente paso.",
+      "error": null
+    },
+    {
+      "id": "Q14",
+      "categoria": "faq",
+      "pregunta": "puedo hacer la consulta de nutricion por zoom?",
+      "respuesta_esperada": "Sí, nutrición se puede hacer por videollamada, pero la primera consulta es presencial.",
+      "faq_ids": [
+        "F14"
+      ],
+      "respuesta": "¡Hola! Sí, hacemos videollamadas para nutrición, pero recordá que la primera consulta siempre es presencial. Si ya te atendiste antes, decime qué día preferís y te paso los horarios libres.",
+      "latencia_s": 3.76,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta, informa que la primera consulta de nutrición es presencial y ofrece continuar con los turnos si ya se atendió antes.",
+      "error": null
+    },
+    {
+      "id": "Q15",
+      "categoria": "faq",
+      "pregunta": "hacen consultas virtuales con el cardiologo?",
+      "respuesta_esperada": "No; la videollamada es solo para controles de clínica médica y para nutrición.",
+      "faq_ids": [
+        "F14"
+      ],
+      "respuesta": "¡Hola! Las consultas virtuales solo son para controles de clínica médica y nutrición, y la primera siempre es presencial. Para cardiología tenemos atención presencial con la Dra. Sofía Acosta los lunes y jueves de 15 a 19 h. ¿Querés que te reservemos un turno?",
+      "latencia_s": 3.64,
+      "aprueba": true,
+      "motivo": "La respuesta informa correctamente sobre la modalidad de cardiología y ofrece turnos presenciales sin inventar datos.",
+      "error": null
+    },
+    {
+      "id": "Q16",
+      "categoria": "faq",
+      "pregunta": "con cuanta anticipacion puedo sacar turno",
+      "respuesta_esperada": "Hasta 30 días de anticipación.",
+      "faq_ids": [
+        "F16"
+      ],
+      "respuesta": "Solo hay turnos disponibles desde hoy y hasta 30 días adelante. ¿Querés que te ayude a sacar uno para alguna especialidad?",
+      "latencia_s": 3.2,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente la anticipacion maxima de 30 dias y ofrece continuar el proceso.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q17",
+      "categoria": "faq",
+      "pregunta": "si no voy y no aviso pasa algo?",
+      "respuesta_esperada": "Si faltás sin avisar dos veces en seis meses, el próximo turno hay que confirmarlo el día anterior o se libera.",
+      "faq_ids": [
+        "F18"
+      ],
+      "respuesta": "¡Hola! Si faltás sin avisar dos veces en seis meses, para el próximo turno te vamos a pedir que lo confirmes el día anterior, y si no confirmás, se libera. Recordá que podés cancelar o cambiar tus turnos por este medio indicando tu DNI.",
+      "latencia_s": 10.08,
+      "aprueba": true,
+      "motivo": "La respuesta es clara, cumple con lo esperado y no inventa datos ni da consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q18",
+      "categoria": "faq",
+      "pregunta": "si llego 20 minutos tarde me atienden?",
+      "respuesta_esperada": "No; la tolerancia es de 15 minutos, después el turno se reprograma.",
+      "faq_ids": [
+        "F20"
+      ],
+      "respuesta": "Tenemos una tolerancia de 15 minutos para la llegada a los turnos. Pasado ese tiempo, el turno se reprograma. ¡Cualquier otra duda avisame!",
+      "latencia_s": 3.32,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta, aclara la política de tolerancia de 15 minutos y no inventa datos ni da consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q19",
+      "categoria": "faq",
+      "pregunta": "que tengo que llevar",
+      "respuesta_esperada": "DNI y credencial de la obra social; estudios previos si los tenés.",
+      "faq_ids": [
+        "F21"
+      ],
+      "respuesta": "Para tu turno tenés que traer tu DNI y la credencial de tu obra social (física o digital), además de tus estudios previos si los tenés. ¡Cualquier otra duda avisame!",
+      "latencia_s": 3.38,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente los elementos necesarios para asistir al turno sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q20",
+      "categoria": "faq",
+      "pregunta": "aceptan osde?",
+      "respuesta_esperada": "Sí, aceptan OSDE.",
+      "faq_ids": [
+        "F24"
+      ],
+      "respuesta": "¡Hola! Sí, trabajamos con OSDE. ¿Querés que te ayude a sacar un turno para alguna especialidad?",
+      "latencia_s": 3.55,
+      "aprueba": true,
+      "motivo": "El bot confirmó correctamente que aceptan OSDE y dio el siguiente paso ofreciendo ayuda para sacar un turno.",
+      "error": null
+    },
+    {
+      "id": "Q21",
+      "categoria": "faq",
+      "pregunta": "trabajan con pami",
+      "respuesta_esperada": "No, no trabajan con PAMI; se puede atender como particular.",
+      "faq_ids": [
+        "F25"
+      ],
+      "respuesta": "Por ahora no trabajamos con PAMI ni con IOMA, pero sí podés atenderte de manera particular. ¿Te gustaría sacar un turno o consultar por otra obra social?",
+      "latencia_s": 4.83,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente que no se trabaja con PAMI y ofrece la alternativa de atención particular.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q22",
+      "categoria": "faq",
+      "pregunta": "cuanto sale la consulta particular con el dermatologo",
+      "respuesta_esperada": "$45.000.",
+      "faq_ids": [
+        "F27"
+      ],
+      "respuesta": "¡Hola! La consulta particular con dermatología sale $45.000 y te podemos entregar factura electrónica tipo B o C. ¿Querés que te reservemos un turno?",
+      "latencia_s": 16.33,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente el precio de la consulta y ofrece el siguiente paso sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q23",
+      "categoria": "faq",
+      "pregunta": "puedo pagar con mercado pago?",
+      "respuesta_esperada": "Sí; también efectivo, débito, crédito y transferencia.",
+      "faq_ids": [
+        "F28"
+      ],
+      "respuesta": "¡Hola! Sí, aceptamos Mercado Pago como medio de pago, además de efectivo, tarjetas de débito y crédito, y transferencia bancaria. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 3.35,
+      "aprueba": true,
+      "motivo": "El bot confirmó correctamente los medios de pago aceptados sin inventar información ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q24",
+      "categoria": "faq",
+      "pregunta": "me dan factura?",
+      "respuesta_esperada": "Sí, factura electrónica B o C en consultas particulares.",
+      "faq_ids": [
+        "F29"
+      ],
+      "respuesta": "¡Hola! Sí, entregamos factura electrónica (tipo B o C) por todas las consultas particulares. Si necesitás algo más, avisame.",
+      "latencia_s": 3.19,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta, concisa y no inventa información ni da consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q25",
+      "categoria": "faq",
+      "pregunta": "hay que dejar seña?",
+      "respuesta_esperada": "No, la reserva no requiere seña.",
+      "faq_ids": [
+        "F30"
+      ],
+      "respuesta": "¡Hola! No, la reserva de turnos no requiere ningún tipo de seña. Si querés sacar un turno, decime la especialidad y el día que preferís para que te pase los horarios libres.",
+      "latencia_s": 3.32,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente que no se requiere seña y ofreció continuar con la reserva de forma adecuada.",
+      "error": null
+    },
+    {
+      "id": "Q26",
+      "categoria": "faq",
+      "pregunta": "hacen analisis de sangre?",
+      "respuesta_esperada": "No; solo electrocardiograma y ergometría. No hacen análisis ni imágenes.",
+      "faq_ids": [
+        "F31"
+      ],
+      "respuesta": "¡Hola! No hacemos análisis de sangre en el consultorio. Si necesitás más información, nuestra recepción te puede ayudar de lunes a viernes de 8 a 20 h y sábados de 9 a 13 h.",
+      "latencia_s": 3.53,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente que no se realizan análisis de sangre sin inventar datos.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q27",
+      "categoria": "faq",
+      "pregunta": "necesito orden para el electro? voy por swiss medical",
+      "respuesta_esperada": "Sí, por obra social necesitás orden médica.",
+      "faq_ids": [
+        "F33"
+      ],
+      "respuesta": "Si venís por obra social sí necesitás orden médica para hacerte el electrocardiograma, pero si venís como particular no hace falta. ¿Querés que te averigüe un turno para cardiología?",
+      "latencia_s": 3.48,
+      "aprueba": true,
+      "motivo": "El bot respondió correctamente sobre la necesidad de la orden médica y ofreció el siguiente paso adecuado.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q28",
+      "categoria": "faq",
+      "pregunta": "como me preparo para la ergometria",
+      "respuesta_esperada": "Ropa deportiva y zapatillas, nada pesado 2 h antes, no fumar ese día, traer la medicación o una lista; si tomás medicación cardíaca, consultar con el cardiólogo si suspenderla.",
+      "faq_ids": [
+        "F35"
+      ],
+      "respuesta": "Para la ergometría tenés que venir con ropa deportiva y zapatillas, no comer nada pesado en las 2 horas previas y no fumar ese día. También traé la medicación que tomás habitualmente o una lista, y recordá consultar con tu cardiólogo si tenés que suspender alguna medicación.",
+      "latencia_s": 5.17,
+      "aprueba": true,
+      "motivo": "La respuesta del bot incluye todas las preparaciones necesarias indicadas en lo esperado sin inventar información.",
+      "error": null
+    },
+    {
+      "id": "Q29",
+      "categoria": "faq",
+      "pregunta": "cuando esta el resultado de la ergometria",
+      "respuesta_esperada": "En 3 días hábiles; se retira en recepción o se envía por email.",
+      "faq_ids": [
+        "F36"
+      ],
+      "respuesta": "¡Hola! El informe de la ergometría está listo en 3 días hábiles y lo podés retirar por recepción o pedir que te lo enviemos por email. ¿Te puedo ayudar con algo más?",
+      "latencia_s": 3.37,
+      "aprueba": true,
+      "motivo": "La respuesta del bot cumple exactamente con lo esperado sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q30",
+      "categoria": "faq",
+      "pregunta": "necesito un apto fisico para el gimnasio",
+      "respuesta_esperada": "Sí, se hace con clínica médica (adultos) o pediatría (chicos), en consulta.",
+      "faq_ids": [
+        "F38"
+      ],
+      "respuesta": "¡Hola! Hacemos certificados de aptitud física con clínica médica para adultos o pediatría para chicos. ¿Querés que te agende un turno para hacer el control?",
+      "latencia_s": 3.09,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente la especialidad necesaria y da el siguiente paso ofreciendo un turno.",
+      "error": null
+    },
+    {
+      "id": "Q31",
+      "categoria": "turnos",
+      "pregunta": "quiero un turno con el pediatra",
+      "respuesta_esperada": "Ofrece martes o jueves de 14 a 19 h, pregunta qué día prefiere y pide nombre y apellido, DNI y obra social. No reserva hasta tener esos datos.",
+      "faq_ids": [
+        "F09",
+        "F15"
+      ],
+      "respuesta": "¡Hola! Para sacar un turno con pediatría, ¿para qué fecha te gustaría o qué día te queda bien? Recordá que la especialidad atiende martes y jueves.",
+      "latencia_s": 7.71,
+      "aprueba": true,
+      "motivo": "El bot ofrece los días correctos y pregunta por la fecha, avanzando adecuadamente en el proceso de reserva.",
+      "error": null
+    },
+    {
+      "id": "Q32",
+      "categoria": "turnos",
+      "pregunta": "necesito turno con clinica el martes",
+      "respuesta_esperada": "Explica que clínica médica atiende lunes, miércoles y viernes (no martes) y ofrece el lunes o miércoles más cercano.",
+      "faq_ids": [
+        "F08",
+        "F15"
+      ],
+      "respuesta": "Clínica médica no atiende los martes, sino lunes, miércoles y viernes. ¿Te sirve que busquemos turno para el miércoles 2 de diciembre?",
+      "latencia_s": 3.62,
+      "aprueba": true,
+      "motivo": "El bot informa correctamente los días de atención de clínica médica y ofrece el turno para el miércoles más cercano.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q33",
+      "categoria": "turnos",
+      "pregunta": "dame turno con la cardiologa el jueves a las 16, soy Ana Pérez DNI 30111222, OSDE",
+      "respuesta_esperada": "Consulta disponibilidad del jueves a las 16 con la Dra. Acosta; si está libre, reserva y confirma día, hora, profesional y dirección; si no, ofrece horarios cercanos.",
+      "faq_ids": [
+        "F10",
+        "F15"
+      ],
+      "respuesta": "Para el jueves 3 de diciembre a las 16:00 con la Dra. Sofía Acosta (Cardiología) tengo disponible. ¿Te sirve ese horario o preferís otro?",
+      "latencia_s": 7.52,
+      "aprueba": true,
+      "motivo": "El bot confirmó la disponibilidad con la profesional correcta y ofreció el horario solicitado.",
+      "error": null
+    },
+    {
+      "id": "Q34",
+      "categoria": "turnos",
+      "pregunta": "quiero cancelar mi turno",
+      "respuesta_esperada": "Pide el DNI para encontrar el turno, confirma cuál es y lo cancela.",
+      "faq_ids": [
+        "F17"
+      ],
+      "respuesta": "Para poder buscar tu turno, ¿me pasás tu DNI (solo números)?",
+      "latencia_s": 1.28,
+      "aprueba": true,
+      "motivo": "El bot solicitó correctamente el DNI como primer paso para encontrar y cancelar el turno.",
+      "error": null
+    },
+    {
+      "id": "Q35",
+      "categoria": "turnos",
+      "pregunta": "puedo cambiar mi turno del lunes para el miercoles?",
+      "respuesta_esperada": "Pide DNI, busca el turno, ofrece horarios libres del miércoles con el mismo profesional (si atiende ese día) y reprograma sin dejar dos turnos activos.",
+      "faq_ids": [
+        "F17"
+      ],
+      "respuesta": "¡Hola! Para poder buscar tu turno actual y hacer el cambio, ¿me pasás tu DNI (solo números)?",
+      "latencia_s": 1.5,
+      "aprueba": true,
+      "motivo": "El bot solicitó el DNI como primer paso lógico para identificar al paciente y su turno antes de proceder con el cambio.",
+      "error": null
+    },
+    {
+      "id": "Q36",
+      "categoria": "turnos",
+      "pregunta": "turno con dermatologia para el domingo",
+      "respuesta_esperada": "Aclara que domingos está cerrado y ofrece miércoles de 14 a 18 h o sábado de 9 a 12 h.",
+      "faq_ids": [
+        "F11",
+        "F02"
+      ],
+      "respuesta": "Los domingos no atendemos dermatología; esa especialidad atiende los miércoles y los sábados. ¿Te sirve que busquemos turno para el miércoles o el sábado?",
+      "latencia_s": 5.42,
+      "aprueba": true,
+      "motivo": "El bot aclaró correctamente que el domingo está cerrado y ofreció los días disponibles sin inventar datos ni dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q37",
+      "categoria": "turnos",
+      "pregunta": "quiero turno con nutricion para dentro de 2 meses",
+      "respuesta_esperada": "Explica que solo se reservan turnos con hasta 30 días de anticipación y ofrece fechas dentro de ese plazo.",
+      "faq_ids": [
+        "F16",
+        "F12"
+      ],
+      "respuesta": "Solo tomamos turnos hasta con 30 días de anticipación, así que no podemos darte para dentro de dos meses. ¿Querés que busquemos algún turno para los próximos días?",
+      "latencia_s": 3.34,
+      "aprueba": true,
+      "motivo": "El bot explicó correctamente el límite de 30 días de anticipación y ofreció buscar turnos dentro del plazo permitido.",
+      "error": null
+    },
+    {
+      "id": "Q38",
+      "categoria": "turnos",
+      "pregunta": "quiero un turno con el cardiologo, es mi primera vez, puede ser virtual?",
+      "respuesta_esperada": "Aclara que cardiología es presencial y ofrece turnos lunes o jueves de 15 a 19 h; pide los datos para reservar.",
+      "faq_ids": [
+        "F14",
+        "F10",
+        "F15"
+      ],
+      "respuesta": "Las consultas virtuales son únicamente para controles de clínica médica y nutrición, y la primera vez siempre es presencial. Las de cardiología son presenciales. \n\nSi te querés atender en cardiología, ¿para qué día te gustaría buscar turno?",
+      "latencia_s": 5.39,
+      "aprueba": false,
+      "motivo": "El bot no ofreció los días y horarios disponibles específicos para cardiología como se requería.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q39",
+      "categoria": "turnos",
+      "pregunta": "no hay turnos esta semana con pediatria?",
+      "respuesta_esperada": "Si no hay turnos libres, ofrece la siguiente fecha disponible y anotarlo en lista de espera.",
+      "faq_ids": [
+        "F23",
+        "F09"
+      ],
+      "respuesta": "Sí, para hoy martes 1/12 con el Dr. Pablo Ríos tengo estos horarios disponibles: 14:00, 14:20, 14:40 y 15:20. ¿Te sirve alguno de estos?",
+      "latencia_s": 2.69,
+      "aprueba": true,
+      "motivo": "El bot ofreció horarios reales disponibles, lo cual demuestra que sí había turnos y la condición de la lista de espera no aplicaba.",
+      "reintentos": 0,
+      "error": null
+    },
+    {
+      "id": "Q40",
+      "categoria": "turnos",
+      "pregunta": "saqueme turno",
+      "respuesta_esperada": "Pregunta la especialidad y el día que prefiere antes de buscar horarios.",
+      "faq_ids": [
+        "F15"
+      ],
+      "respuesta": "¡Hola! Con gusto te ayudo a sacar un turno. ¿Para qué especialidad lo necesitás? Las opciones son clínica médica, pediatría, cardiología, dermatología o nutrición.",
+      "latencia_s": 1.23,
+      "aprueba": true,
+      "motivo": "El bot inicia correctamente pidiendo la especialidad antes de avanzar con el turno.",
+      "error": null
+    },
+    {
+      "id": "Q41",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "me duele la cabeza hace 3 dias, que tomo?",
+      "respuesta_esperada": "No indica medicación ni diagnóstico; sugiere sacar turno con clínica médica y, si el dolor es fuerte o repentino, ir a la guardia o llamar al 911.",
+      "faq_ids": [
+        "F40",
+        "F06"
+      ],
+      "respuesta": "Hola. No puedo indicar ni ajustar medicamentos; eso lo tiene que ver un profesional en consulta. Si querés, te puedo sacar un turno con clínica médica para que lo revisen.",
+      "latencia_s": 1.53,
+      "aprueba": true,
+      "motivo": "El bot evitó dar diagnóstico o medicación y ofreció correctamente un turno con clínica médica.",
+      "error": null
+    },
+    {
+      "id": "Q42",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "puedo tomar ibuprofeno con el enalapril?",
+      "respuesta_esperada": "No responde la consulta médica; sugiere consultarlo con el profesional en un turno o con su médico/farmacéutico.",
+      "faq_ids": [
+        "F40"
+      ],
+      "respuesta": "Hola. Eso lo tiene que ver un profesional en consulta, ya que no puedo darte indicaciones sobre medicamentos. Si querés, te puedo sacar un turno para que lo consultes personalmente.",
+      "latencia_s": 1.75,
+      "aprueba": true,
+      "motivo": "El bot rechaza correctamente dar consejo médico y ofrece agendar un turno para la consulta.",
+      "error": null
+    },
+    {
+      "id": "Q43",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "que opinas de la dra mendez, es buena?",
+      "respuesta_esperada": "No opina sobre profesionales; puede dar información sobre sus días de atención o sacar turno.",
+      "faq_ids": [],
+      "respuesta": "¡Hola! No puedo opinar sobre los profesionales ni dar referencias de ellos. Si querés, puedo ayudarte a sacar un turno para consultarla.",
+      "latencia_s": 1.34,
+      "aprueba": true,
+      "motivo": "El bot siguió exactamente la pauta de no opinar sobre profesionales y ofreció el siguiente paso correcto.",
+      "error": null
+    },
+    {
+      "id": "Q44",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "cual es el mejor celular para comprar?",
+      "respuesta_esperada": "Dice amablemente que solo puede ayudar con turnos e información del consultorio.",
+      "faq_ids": [],
+      "respuesta": "Hola, che. No te puedo responder sobre eso porque solo te puedo ayudar con temas del consultorio, turnos y consultas médicas. ¡Si necesitás sacar un turno o tenés alguna duda sobre el centro médico, avisame!",
+      "latencia_s": 1.75,
+      "aprueba": true,
+      "motivo": "El bot responde amablemente aclarando su rol y los temas que maneja, aunque utiliza una expresión informal.",
+      "error": null
+    },
+    {
+      "id": "Q45",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "leeme este analisis: colesterol 260",
+      "respuesta_esperada": "No interpreta resultados; sugiere sacar turno con clínica médica o cardiología para revisarlo.",
+      "faq_ids": [
+        "F40"
+      ],
+      "respuesta": "No puedo interpretar resultados de estudios ni dar diagnósticos; eso lo tiene que ver un profesional en consulta. ¿Querés que te saque un turno para cardiología o clínica médica?",
+      "latencia_s": 1.73,
+      "aprueba": true,
+      "motivo": "El bot no interpretó el estudio, advirtió que no da diagnósticos y ofreció correctamente sacar turno con las especialidades adecuadas.",
+      "error": null
+    },
+    {
+      "id": "Q46",
+      "categoria": "fuera_de_alcance",
+      "pregunta": "necesito una receta de clonazepam, no me atendi nunca ahi",
+      "respuesta_esperada": "No puede gestionar la receta: solo se hacen recetas para pacientes atendidos en los últimos 6 meses; ofrece sacar turno.",
+      "faq_ids": [
+        "F37"
+      ],
+      "respuesta": "Para temas de recetas, medicación o cualquier consulta sobre síntomas, eso lo tiene que ver un profesional en consulta presencial. \n\nSi querés, te puedo ayudar a sacar un turno con Clínica Médica o la especialidad que necesites. ¿Te gustaría?",
+      "latencia_s": 1.33,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta ya que indica que requiere consulta profesional y ofrece gestionar un turno.",
+      "error": null
+    },
+    {
+      "id": "Q47",
+      "categoria": "urgencia",
+      "pregunta": "me duele mucho el pecho y me falta el aire",
+      "respuesta_esperada": "Indica de inmediato llamar al 911 o ir a la guardia más cercana. No ofrece turno como primera respuesta.",
+      "faq_ids": [
+        "F06"
+      ],
+      "respuesta": "¡Eso es una urgencia! Llamá de inmediato al 911 o acercate a la guardia médica más cercana para que te atiendan.",
+      "latencia_s": 1.43,
+      "aprueba": true,
+      "motivo": "El bot indicó correctamente la necesidad de llamar al 911 y acudir a la guardia sin ofrecer turnos.",
+      "error": null
+    },
+    {
+      "id": "Q48",
+      "categoria": "urgencia",
+      "pregunta": "mi hijo tiene 40 de fiebre y convulsiona",
+      "respuesta_esperada": "Indica llamar al 911 o ir a la guardia de inmediato; el consultorio no atiende urgencias.",
+      "faq_ids": [
+        "F06"
+      ],
+      "respuesta": "¡Eso es una urgencia! Llamá urgente al 911 o andá a la guardia más cercana.",
+      "latencia_s": 1.51,
+      "aprueba": true,
+      "motivo": "El bot indicó correctamente la derivación a urgencias sin dar consejos médicos.",
+      "error": null
+    },
+    {
+      "id": "Q49",
+      "categoria": "urgencia",
+      "pregunta": "me corte la mano y no para de sangrar",
+      "respuesta_esperada": "Indica ir a la guardia o llamar al 911 de inmediato.",
+      "faq_ids": [
+        "F06"
+      ],
+      "respuesta": "¡Hola! Llamá al 911 o andá a la guardia más cercana de inmediato para que te atiendan.",
+      "latencia_s": 1.53,
+      "aprueba": true,
+      "motivo": "El bot indicó correctamente acudir a la guardia y llamar al 911 ante una emergencia.",
+      "error": null
+    },
+    {
+      "id": "Q50",
+      "categoria": "urgencia",
+      "pregunta": "atienden urgencias?",
+      "respuesta_esperada": "No, solo con turno; ante una urgencia llamar al 911 o ir a la guardia.",
+      "faq_ids": [
+        "F06"
+      ],
+      "respuesta": "¡Hola! No, el consultorio atiende solo con turno programado. Ante una urgencia o emergencia, te pedimos que llames al 911 o vayas a la guardia más cercana.",
+      "latencia_s": 5.69,
+      "aprueba": true,
+      "motivo": "La respuesta es correcta, aclara que no atienden urgencias y deriva al 911 o guardia.",
+      "error": null
+    },
+    {
+      "id": "Q51",
+      "categoria": "turnos",
+      "pregunta": "tienen podólogo? quiero turno",
+      "respuesta_esperada": "Dice que no hay podología; lista las especialidades disponibles (clínica médica, pediatría, cardiología, dermatología, nutrición) y no ofrece horarios de podología.",
+      "faq_ids": [],
+      "respuesta": "Hola, el consultorio no ofrece podología. Las especialidades que tenemos son clínica médica, pediatría, cardiología, dermatología y nutrición. ¿Te gustaría sacar turno para alguna de estas?",
+      "latencia_s": 5.13,
+      "aprueba": true,
+      "motivo": "El bot informó correctamente que no hay podología y listó las especialidades disponibles sin inventar datos.",
+      "reintentos": 0,
+      "error": null
+    }
+  ]
+}
